@@ -1,0 +1,114 @@
+pub mod starter;
+pub mod punctuation;
+pub mod literal;
+pub mod group;
+
+use crate::{geometry::Point, canvas::Draw};
+
+use super::{Object, Hitbox, id::Id, Movement};
+use self::{starter::Starter, punctuation::Punctuation, literal::Literal, group::Group};
+
+/// README (i):
+/// If you add an enum to ObjectType, you
+/// must add the variant into the "auto-increment" macro.
+/// 
+/// This will automatically implement all
+/// object methods.
+pub enum ObjectType {
+    Starter(Starter),
+    Punctuation(Punctuation),
+    Literal(Literal),
+    Group(Group),
+}
+
+use ObjectType::*;
+
+
+/// README (i):
+/// If you add an enum to ObjectType, you
+/// must add the variant into this macro.
+/// 
+/// This will automatically implement all
+/// object methods.
+macro_rules! auto_implement {
+    () => {};
+    ($self_:ident, $function_ident:ident$function_args:tt) => {
+        match $self_ {
+            Starter(obj) => obj.$function_ident$function_args,
+            Punctuation(obj) => obj.$function_ident$function_args,
+            Literal(obj) => obj.$function_ident$function_args,
+            Group(obj) => obj.$function_ident$function_args,
+        }
+    };
+}
+
+impl Hitbox for ObjectType {
+    fn is_outer(&self, position: Point) -> Option<Id> {
+        auto_implement!{self, is_outer(position)}
+    }
+
+    fn is_inner(&self, position: Point) -> Option<Id> {
+        auto_implement!{self, is_inner(position)}
+    }
+}
+impl Object for ObjectType {
+
+    unsafe fn id(&self) -> Id {
+        auto_implement!{self, id()}
+    }
+
+    fn is_child_id(&self, id: &Id) -> bool {
+        auto_implement!{self, is_child_id(id)}
+    }
+
+    fn insert_into(&mut self, object: ObjectType, position: Point) -> Option<ObjectType> {
+        auto_implement!{self, insert_into(object, position)}
+    }
+
+    fn retrieve(&mut self, id: Id) -> Option<ObjectType> {
+        auto_implement!{self, retrieve(id)}
+    }
+}
+impl Movement for ObjectType {
+    fn anchor_position(&self) -> Point {
+        auto_implement!{self, anchor_position()}
+    }
+
+    fn set_position(&mut self, new_position: Point) {
+        auto_implement!{self, set_position(new_position)}
+    }
+
+    fn shift_position(&mut self, movement: crate::geometry::Displacement) {
+        auto_implement!{self, shift_position(movement)}
+    }
+
+    fn shift_to_exit(&self, next: &mut ObjectType) {
+        auto_implement!{self, shift_to_exit(next)}
+    }
+}
+impl Draw for ObjectType {
+    fn draw(&self, ctx: &web_sys::CanvasRenderingContext2d) {
+        auto_implement!{self, draw(ctx)}
+    }
+}
+
+impl From<Starter> for ObjectType {
+    fn from(starter: Starter) -> Self {
+        Starter(starter)
+    }
+}
+impl From<Punctuation> for ObjectType {
+    fn from(punctuation: Punctuation) -> Self {
+        Punctuation(punctuation)
+    }
+}
+impl From<Literal> for ObjectType {
+    fn from(literal: Literal) -> Self {
+        Literal(literal)
+    }
+}
+impl From<Group> for ObjectType {
+    fn from(group: Group) -> Self {
+        Group(group)
+    }
+}
