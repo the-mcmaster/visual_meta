@@ -6,8 +6,8 @@ pub mod starter_style;
 trait Style {}
 
 #[allow(private_bounds)]
-pub trait AsStyle {
+pub trait ToStyle {
     type Style: Style;
 
-    fn as_style(self) -> Self::Style;
+    fn to_style(self) -> Self::Style;
 }

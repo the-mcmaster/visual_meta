@@ -1,6 +1,7 @@
 mod id;
 mod object_type;
 mod style;
+mod interactables;
 
 use web_sys::CanvasRenderingContext2d;
 
@@ -18,7 +19,7 @@ use self::{
         literal::Literal,
         group::Group
     },
-    style::AsStyle
+    style::ToStyle
 };
 
 const NOTCH_PAD: f64 = 10.0;
@@ -109,7 +110,7 @@ impl ObjectHandler {
 
         match &mut selected {
             ObjectType::Starter(starter) => {
-                let virtual_position = position + Displacement(0.0, starter.as_style().height());
+                let virtual_position = position + Displacement(0.0, starter.to_style().height());
                 default_move(&mut selected, virtual_position);
             },
             _ => default_move(&mut selected, position)
@@ -128,7 +129,7 @@ impl ObjectHandler {
             #[allow(unreachable_patterns)]
             match &mut object {
                 ObjectType::Starter(starter) => {
-                    let virtual_position = new_position + Displacement(0.0, starter.as_style().height());
+                    let virtual_position = new_position + Displacement(0.0, starter.to_style().height());
                     default_move(&mut object, virtual_position);
                 },
                 _ => default_move(&mut object, new_position)
@@ -228,7 +229,90 @@ trait Hitbox {
     }
 }
 
-trait Object: Hitbox + Movement + Draw {
+/// ## `Lockable` Guideline
+/// Manages the `locked` state of the object.
+/// 
+/// It is recommended to use the `Lock` type (from this library)
+/// internally for the object in question as it already implements 
+/// the guidelines for a lock (as listed below).
+/// 
+/// ## Implementation Guidelines
+/// ### See "Lock Guidelines" below
+/// If the object contains internal objects (such as `Group` or `Starter`)
+/// then state changes need to propogate correctly.
+/// 
+/// ### State Table
+/// <table>
+/// <tr>
+///   <th>Master</th>
+///   <th>Personal</th>
+///   <th>Children Master</th>
+/// </tr>
+/// <tr>
+///   <td>OFF</td>
+///   <td>OFF</td>
+///   <td>OFF</td>
+/// </tr>
+/// <tr>
+///   <td>OFF</td>
+///   <td>ON</td>
+///   <td>ON</td>
+/// </tr>
+/// <tr>
+///   <td>ON</td>
+///   <td>OFF</td>
+///   <td>ON</td>
+/// </tr>
+/// <tr>
+///   <td>ON</td>
+///   <td>ON</td>
+///   <td>ON</td>
+/// </tr>
+/// </table>
+/// 
+/// ## Lock Guidelines
+/// The lock should contain a "master" and "personal"
+/// lock.
+/// - The "master": Controlled by a parent, if any.
+/// - The "personal": Controlled by the object itself.
+trait Lockable {
+    /// Returns the id of the first found 
+    /// locked object.
+    /// 
+    /// This method is auto-implemented,
+    /// such that the parent object is 
+    /// preferred before the children are checked.
+    fn has_locked(&self) -> Option<Id> {
+        match self.parent_locked() {
+            None => self.child_locked(),
+            result => result
+        }
+    }
+
+    /// If the object itself is locked.
+    fn parent_locked(&self) -> Option<Id>;
+
+    /// If any child within the object is locked.
+    fn child_locked(&self) -> Option<Id>;
+
+    /// Locks the personal lock, setting the 
+    /// master lock on its children, if any.
+    fn lock_personal(&mut self);
+
+    /// Unlocks the personal lock, unlocking 
+    /// as many children's master lock as possible.
+    fn unlock_personal(&mut self);
+
+    /// Locks the master lock, propogating 
+    /// it to as many children as possible.
+    fn lock_master(&mut self);
+
+    /// Unlocks the master lock, propogating
+    /// it to as many children as possible.
+    fn unlock_master(&mut self);
+}
+
+trait Object: Hitbox + Movement + Draw + Lockable {
     /// Returns the internal id of the parent object.
     /// 
     /// ## Safety

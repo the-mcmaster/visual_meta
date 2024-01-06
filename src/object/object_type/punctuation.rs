@@ -11,7 +11,7 @@ use crate::{
         NOTCH_PAD,
         NOTCH_WIDTH,
         NOTCH_HEIGHT,
-        style::AsStyle
+        style::ToStyle, interactables::Lock, Lockable,
     },
     canvas::Draw};
 
@@ -19,7 +19,8 @@ use super::ObjectType;
 
 pub struct Punctuation {
     id: usize,
-    position: Point
+    position: Point,
+    state_lock: Lock,
 }
 
 impl Punctuation {
@@ -27,12 +28,13 @@ impl Punctuation {
         Self {
             id: id.unwrap(),
             position: Point(0.0, 0.0),
+            state_lock: Lock::default(),
         }
     }
 }
 impl Hitbox for Punctuation {
     fn is_outer(&self, position: Point) -> Option<Id> {
-        let style = self.as_style();
+        let style = self.to_style();
 
         let Point(x, y) = position;
 
@@ -55,7 +57,7 @@ impl Hitbox for Punctuation {
 }
 impl Draw for Punctuation {
     fn draw(&self, ctx: &CanvasRenderingContext2d) {
-        let style = self.as_style();
+        let style = self.to_style();
         let width = style.width();
         let height = style.height();
 
@@ -135,13 +137,42 @@ impl Movement for Punctuation {
     }
 
     fn shift_to_exit(&self, next: &mut ObjectType) {
-        let height = self.as_style().height();
+        let height = self.to_style().height();
 
         use ObjectType::*;
         match next {
-            Starter(starter) => starter.set_position(self.position + Displacement(0.0, starter.as_style().height() + height)),
+            Starter(starter) => starter.set_position(self.position + Displacement(0.0, starter.to_style().height() + height)),
             obj => obj.set_position(self.position + Displacement(0.0, height)),
         }
+    }
+}
+impl Lockable for Punctuation {
+    fn parent_locked(&self) -> Option<Id> {
+        if self.state_lock.master() || self.state_lock.personal() {
+            Some(unsafe{ self.id() })
+        } else {
+            None
+        }
+    }
+
+    fn child_locked(&self) -> Option<Id> {
+        None
+    }
+
+    fn lock_personal(&mut self) {
+        self.state_lock.lock_personal()
+    }
+
+    fn unlock_personal(&mut self) {
+        self.state_lock.unlock_personal()
+    }
+
+    fn lock_master(&mut self) {
+        self.state_lock.lock_master()
+    }
+
+    fn unlock_master(&mut self) {
+        self.state_lock.unlock_master()
     }
 }
 impl Object for Punctuation {

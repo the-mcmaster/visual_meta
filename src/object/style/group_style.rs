@@ -1,6 +1,6 @@
 use crate::object::{object_type::{group::Group, ObjectType}, NOTCH_WIDTH, NOTCH_PAD};
 
-use super::{Style, AsStyle};
+use super::{Style, ToStyle};
 
 const UPPER_LIP_HEIGHT: f64 = 30.0;
 const LOWER_LIP_HEIGHT: f64 = 20.0;
@@ -10,10 +10,10 @@ pub struct GroupStyle<'s> {
 }
 impl<'s> Style for GroupStyle<'s> {}
 
-impl<'s> AsStyle for &'s Group {
+impl<'s> ToStyle for &'s Group {
     type Style = GroupStyle<'s>;
 
-    fn as_style(self) -> Self::Style {
+    fn to_style(self) -> Self::Style {
         GroupStyle::from(self)
     }
 }
@@ -31,7 +31,7 @@ impl<'s> TryFrom<&'s ObjectType> for GroupStyle<'s> {
 
     fn try_from(object: &'s ObjectType) -> Result<Self, Self::Error> {
         match object {
-            ObjectType::Group(group) => Ok(group.as_style()),
+            ObjectType::Group(group) => Ok(group.to_style()),
             object => Err(object),
         }
     }
@@ -56,10 +56,10 @@ impl<'s> GroupStyle<'s> {
 
         use ObjectType::*;
         return NOTCH_PAD + NOTCH_WIDTH + match first {
-            Starter(starter) => starter.as_style().width(),
-            Punctuation(punctuation) => punctuation.as_style().width(),
-            Literal(literal) => literal.as_style().width(),
-            Group(group) => group.as_style().upper_width(),
+            Starter(starter) => starter.to_style().width(),
+            Punctuation(punctuation) => punctuation.to_style().width(),
+            Literal(literal) => literal.to_style().width(),
+            Group(group) => group.to_style().upper_width(),
         };
     }
 
@@ -78,10 +78,10 @@ impl<'s> GroupStyle<'s> {
 
         use ObjectType::*;
         return NOTCH_PAD + NOTCH_WIDTH + match last {
-            Starter(starter) => starter.as_style().width(),
-            Punctuation(punctuation) => punctuation.as_style().width(),
-            Literal(literal) => literal.as_style().width(),
-            Group(group) => group.as_style().lower_width(),
+            Starter(starter) => starter.to_style().width(),
+            Punctuation(punctuation) => punctuation.to_style().width(),
+            Literal(literal) => literal.to_style().width(),
+            Group(group) => group.to_style().lower_width(),
         };
     }
 
@@ -100,10 +100,10 @@ impl<'s> GroupStyle<'s> {
             .iter()
             .for_each(|obj| {
                 height += match obj {
-                    ObjectType::Starter(obj) => obj.as_style().height(),
-                    ObjectType::Punctuation(obj) => obj.as_style().height(),
-                    ObjectType::Literal(obj) => obj.as_style().height(),
-                    ObjectType::Group(obj) => obj.as_style().outer_height(),
+                    ObjectType::Starter(obj) => obj.to_style().height(),
+                    ObjectType::Punctuation(obj) => obj.to_style().height(),
+                    ObjectType::Literal(obj) => obj.to_style().height(),
+                    ObjectType::Group(obj) => obj.to_style().outer_height(),
                 };
             });
         

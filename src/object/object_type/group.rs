@@ -3,14 +3,32 @@ use std::slice::{Iter, IterMut};
 use wasm_bindgen::JsValue;
 use web_sys::CanvasRenderingContext2d;
 
-use crate::{geometry::{Point, Displacement}, object::{Object, Hitbox, Movement, id::Id, style::AsStyle, NOTCH_PAD, NOTCH_WIDTH, NOTCH_HEIGHT}, canvas::Draw};
+use crate::{
+    geometry::{
+        Point, 
+        Displacement
+    },
+    object::{
+        Object, 
+        Hitbox, 
+        Movement, 
+        id::Id, 
+        style::ToStyle, 
+        NOTCH_PAD, 
+        NOTCH_WIDTH, 
+        NOTCH_HEIGHT, 
+        Lockable, interactables::Lock
+    }, 
+    canvas::Draw
+};
 
 use super::ObjectType;
 
 pub struct Group {
     id: usize,
     position: Point,
-    inner: Vec<ObjectType>
+    inner: Vec<ObjectType>,
+    state_lock: Lock,
 }
 impl Group {
     pub fn new(id: Id) -> Self {
@@ -18,6 +36,7 @@ impl Group {
             id: id.unwrap(),
             position: Point(0.0, 0.0),
             inner: vec![],
+            state_lock: Lock::default()
         }
     }
 
@@ -44,8 +63,8 @@ impl Group {
 impl Group {
 
     pub fn shift_first_to_inner(&mut self) {
-        let upper_height = self.as_style().upper_tag_height();
-        let side_width = self.as_style().side_width();
+        let upper_height = self.to_style().upper_tag_height();
+        let side_width = self.to_style().side_width();
 
         if self.inner.is_empty() {
             return
@@ -59,7 +78,7 @@ impl Group {
         use ObjectType::*;
         match first {
             Starter(starter) => {
-                let starter_displacement = Displacement(0.0, starter.as_style().height());
+                let starter_displacement = Displacement(0.0, starter.to_style().height());
                 starter.set_position(inner_entrance_position + starter_displacement);
             },
             obj => obj.set_position(inner_entrance_position),
@@ -83,14 +102,14 @@ impl Group {
     }
 
     pub fn insert_index(&self, position: Point) -> usize {
-        let style = self.as_style();
+        let style = self.to_style();
 
         let block_half = |obj: &ObjectType, base_y: &mut f64, index: usize| {
             let height = match obj {
-                ObjectType::Starter(obj) => obj.as_style().height(),
-                ObjectType::Punctuation(obj) => obj.as_style().height(),
-                ObjectType::Literal(obj) => obj.as_style().height(),
-                ObjectType::Group(obj) => obj.as_style().outer_height(),
+                ObjectType::Starter(obj) => obj.to_style().height(),
+                ObjectType::Punctuation(obj) => obj.to_style().height(),
+                ObjectType::Literal(obj) => obj.to_style().height(),
+                ObjectType::Group(obj) => obj.to_style().outer_height(),
             };
 
             let Point(_, y) = position;
@@ -129,7 +148,7 @@ impl Group {
     }
 
     pub fn within_upper(&self, position: Point) -> bool {
-        let style = self.as_style();
+        let style = self.to_style();
         
         let upper_width = style.upper_width();
         let upper_height = style.upper_tag_height();
@@ -145,7 +164,7 @@ impl Group {
     }
 
     pub fn within_side(&self, position: Point) -> bool {
-        let style = self.as_style();
+        let style = self.to_style();
         
         let side_width = style.side_width();
         let upper_height = style.upper_tag_height();
@@ -162,7 +181,7 @@ impl Group {
     }
 
     pub fn within_lower(&self, position: Point) -> bool {
-        let style = self.as_style();
+        let style = self.to_style();
         
         let lower_width = style.lower_width();
         let upper_height = style.upper_tag_height();
@@ -182,7 +201,7 @@ impl Group {
 }
 impl Draw for Group {
     fn draw(&self, ctx: &CanvasRenderingContext2d) {
-        let style = self.as_style();
+        let style = self.to_style();
         let upper_width = style.upper_width();
 
         let upper_height = style.upper_tag_height();
@@ -302,7 +321,7 @@ impl Movement for Group {
     }
 
     fn shift_to_exit(&self, next: &mut ObjectType) {
-        let style = self.as_style();
+        let style = self.to_style();
 
         let outer_height = style.outer_height();
 
@@ -310,7 +329,7 @@ impl Movement for Group {
 
         use ObjectType::*;
         match next {
-            Starter(starter) => starter.set_position(exit_anchor + Displacement(0.0, starter.as_style().height())),
+            Starter(starter) => starter.set_position(exit_anchor + Displacement(0.0, starter.to_style().height())),
             Punctuation(obj) => obj.set_position(exit_anchor),
             Literal(obj) => obj.set_position(exit_anchor),
             Group(obj) => obj.set_position(exit_anchor),
@@ -337,6 +356,51 @@ impl Hitbox for Group {
             })
     }
 }
+impl Lockable for Group {
+    fn parent_locked(&self) -> Option<Id> {
+        if self.state_lock.master() || self.state_lock.personal() {
+            Some(unsafe{ self.id() })
+        } else {
+            None
+        }
+    }
+
+    fn child_locked(&self) -> Option<Id> {
+        self.iter().find_map(|obj| obj.has_locked())
+    }
+
+    fn lock_personal(&mut self) {
+        self.state_lock.lock_personal();
+
+        self.iter_mut()
+            .for_each(|obj| obj.lock_master())
+    }
+
+    fn unlock_personal(&mut self) {
+        self.state_lock.unlock_personal();
+
+        self.iter_mut()
+            .for_each(|obj| obj.unlock_master())
+    }
+
+    fn lock_master(&mut self) {
+        self.state_lock.lock_master();
+
+        self.iter_mut()
+            .for_each(|obj| obj.lock_master())
+    }
+
+    fn unlock_master(&mut self) {
+        self.state_lock.unlock_master();
+
+        if self.state_lock.personal() {
+            return
+        }
+
+        self.iter_mut()
+            .for_each(|obj| obj.unlock_master())
+    }
+}
 impl Object for Group {
     unsafe fn id(&self) -> Id {
         unsafe{ Id::new(self.id) }
@@ -358,6 +422,10 @@ impl Object for Group {
     }
 
     fn insert_into(&mut self, object: ObjectType, position: Point) -> Option<ObjectType> {
+
+        if self.parent_locked().is_some() {
+            return Some(object)
+        }
 
         match object {
             ObjectType::Starter(_) => return Some(object),
@@ -420,6 +488,10 @@ impl Object for Group {
     }
 
     fn retrieve(&mut self, id: Id) -> Option<ObjectType> {
+        if self.parent_locked().is_some() {
+            return None;
+        }
+
         if self.is_parent_id(&id) {
             return None;
         }

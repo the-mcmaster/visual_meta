@@ -1,6 +1,6 @@
 use crate::object::{object_type::{punctuation::Punctuation, ObjectType}, NOTCH_PAD, NOTCH_WIDTH};
 
-use super::{Style, AsStyle};
+use super::{Style, ToStyle};
 
 const PUNCTUATION_WIDTH: f64 = 30.0;
 const PUNCTUATION_HEIGHT: f64 = 30.0;
@@ -10,10 +10,10 @@ pub struct PunctuationStyle<'s> {
 }
 impl<'s> Style for PunctuationStyle<'s> {}
 
-impl<'s> AsStyle for &'s Punctuation {
+impl<'s> ToStyle for &'s Punctuation {
     type Style = PunctuationStyle<'s>;
 
-    fn as_style(self) -> Self::Style {
+    fn to_style(self) -> Self::Style {
         PunctuationStyle::from(self)
     }
 }
@@ -31,7 +31,7 @@ impl<'s> TryFrom<&'s ObjectType> for PunctuationStyle<'s> {
 
     fn try_from(object: &'s ObjectType) -> Result<Self, Self::Error> {
         match object {
-            ObjectType::Punctuation(punctuation) => Ok(punctuation.as_style()),
+            ObjectType::Punctuation(punctuation) => Ok(punctuation.to_style()),
             object => Err(object),
         }
     }

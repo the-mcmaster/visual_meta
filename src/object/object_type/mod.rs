@@ -5,7 +5,7 @@ pub mod group;
 
 use crate::{geometry::Point, canvas::Draw};
 
-use super::{Object, Hitbox, id::Id, Movement};
+use super::{Object, Hitbox, id::Id, Movement, Lockable};
 use self::{starter::Starter, punctuation::Punctuation, literal::Literal, group::Group};
 
 /// README (i):
@@ -32,7 +32,7 @@ use ObjectType::*;
 /// object methods.
 macro_rules! auto_implement {
     () => {};
-    ($self_:ident, $function_ident:ident$function_args:tt) => {
+    ($self_:ident.$function_ident:ident$function_args:tt) => {
         match $self_ {
             Starter(obj) => obj.$function_ident$function_args,
             Punctuation(obj) => obj.$function_ident$function_args,
@@ -41,54 +41,78 @@ macro_rules! auto_implement {
         }
     };
 }
+impl Movement for ObjectType {
+    fn anchor_position(&self) -> Point {
+        auto_implement!{self.anchor_position()}
+    }
 
+    fn set_position(&mut self, new_position: Point) {
+        auto_implement!{self.set_position(new_position)}
+    }
+
+    fn shift_position(&mut self, movement: crate::geometry::Displacement) {
+        auto_implement!{self.shift_position(movement)}
+    }
+
+    fn shift_to_exit(&self, next: &mut ObjectType) {
+        auto_implement!{self.shift_to_exit(next)}
+    }
+}
+impl Draw for ObjectType {
+    fn draw(&self, ctx: &web_sys::CanvasRenderingContext2d) {
+        auto_implement!{self.draw(ctx)}
+    }
+}
 impl Hitbox for ObjectType {
     fn is_outer(&self, position: Point) -> Option<Id> {
-        auto_implement!{self, is_outer(position)}
+        auto_implement!{self.is_outer(position)}
     }
 
     fn is_inner(&self, position: Point) -> Option<Id> {
-        auto_implement!{self, is_inner(position)}
+        auto_implement!{self.is_inner(position)}
+    }
+}
+impl Lockable for ObjectType {
+    fn parent_locked(&self) -> Option<Id> {
+        auto_implement!{self.parent_locked()}
+    }
+
+    fn child_locked(&self) -> Option<Id> {
+        auto_implement!{self.child_locked()}
+    }
+
+    fn lock_personal(&mut self) {
+        auto_implement!{self.lock_personal()}
+    }
+
+    fn unlock_personal(&mut self) {
+        auto_implement!{self.unlock_personal()}
+    }
+
+    fn lock_master(&mut self) {
+        auto_implement!{self.lock_master()}
+    }
+
+    fn unlock_master(&mut self) {
+        auto_implement!{self.unlock_master()}
     }
 }
 impl Object for ObjectType {
 
     unsafe fn id(&self) -> Id {
-        auto_implement!{self, id()}
+        auto_implement!{self.id()}
     }
 
     fn is_child_id(&self, id: &Id) -> bool {
-        auto_implement!{self, is_child_id(id)}
+        auto_implement!{self.is_child_id(id)}
     }
 
     fn insert_into(&mut self, object: ObjectType, position: Point) -> Option<ObjectType> {
-        auto_implement!{self, insert_into(object, position)}
+        auto_implement!{self.insert_into(object, position)}
     }
 
     fn retrieve(&mut self, id: Id) -> Option<ObjectType> {
-        auto_implement!{self, retrieve(id)}
-    }
-}
-impl Movement for ObjectType {
-    fn anchor_position(&self) -> Point {
-        auto_implement!{self, anchor_position()}
-    }
-
-    fn set_position(&mut self, new_position: Point) {
-        auto_implement!{self, set_position(new_position)}
-    }
-
-    fn shift_position(&mut self, movement: crate::geometry::Displacement) {
-        auto_implement!{self, shift_position(movement)}
-    }
-
-    fn shift_to_exit(&self, next: &mut ObjectType) {
-        auto_implement!{self, shift_to_exit(next)}
-    }
-}
-impl Draw for ObjectType {
-    fn draw(&self, ctx: &web_sys::CanvasRenderingContext2d) {
-        auto_implement!{self, draw(ctx)}
+        auto_implement!{self.retrieve(id)}
     }
 }
 

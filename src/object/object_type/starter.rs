@@ -1,7 +1,7 @@
 use wasm_bindgen::JsValue;
 use web_sys::CanvasRenderingContext2d;
 
-use crate::{object::{Hitbox, Object, id::Id, Movement, NOTCH_PAD, NOTCH_WIDTH, NOTCH_HEIGHT, style::AsStyle}, geometry::{Point, Displacement}, canvas::Draw};
+use crate::{object::{Hitbox, Object, id::Id, Movement, NOTCH_PAD, NOTCH_WIDTH, NOTCH_HEIGHT, style::ToStyle, interactables::Lock, Lockable}, geometry::{Point, Displacement}, canvas::Draw};
 
 use super::ObjectType;
 
@@ -11,7 +11,8 @@ use super::ObjectType;
 pub struct Starter {
     id: usize,
     position: Point,
-    inner: Vec<ObjectType>
+    inner: Vec<ObjectType>,
+    state_lock: Lock,
 }
 impl Starter {
     pub const STARTER_HEIGHT: f64 = 30.0;
@@ -23,13 +24,15 @@ impl Starter {
             id,
             // BOTTOM-LEFT
             position: Point(0.0, Self::STARTER_HEIGHT),
-            inner: vec![]
+            inner: vec![],
+            state_lock: Lock::default()
         }
     }
 }
 impl Starter {
     fn shift_first_to_exit(&mut self) {
-        let height = self.as_style().height();
+
+        let height = self.to_style().height();
 
         if self.inner.is_empty() {
             return
@@ -63,7 +66,7 @@ impl Starter {
 }
 impl Hitbox for Starter {
     fn is_outer(&self, position: Point) -> Option<Id> {
-        let style = self.as_style();
+        let style = self.to_style();
 
         let Point(x, y) = position;
 
@@ -113,7 +116,7 @@ impl Movement for Starter {
     }
 
     fn shift_to_exit(&self, next: &mut ObjectType) {
-        let style = self.as_style();
+        let style = self.to_style();
 
         use ObjectType::*;
         match next {
@@ -124,7 +127,7 @@ impl Movement for Starter {
 }
 impl Draw for Starter {
     fn draw(&self, ctx: &CanvasRenderingContext2d) {
-        let style = self.as_style();
+        let style = self.to_style();
 
         let Point(x, y) = self.position;
 
@@ -183,6 +186,55 @@ impl Draw for Starter {
             .iter()
             .for_each(|obj| obj.draw(ctx));
 
+    }
+}
+impl Lockable for Starter {
+    fn parent_locked(&self) -> Option<Id> {
+        if self.state_lock.master() || self.state_lock.personal() {
+            Some(unsafe{ self.id() })
+        } else {
+            None
+        }
+    }
+
+    fn child_locked(&self) -> Option<Id> {
+        self.inner.iter().find_map(|obj| obj.has_locked())
+    }
+
+    fn lock_personal(&mut self) {
+        self.state_lock.lock_personal();
+
+        self.inner
+            .iter_mut()
+            .for_each(|obj| obj.lock_master())
+    }
+
+    fn unlock_personal(&mut self) {
+        self.state_lock.unlock_personal();
+
+        self.inner
+            .iter_mut()
+            .for_each(|obj| obj.unlock_master())
+    }
+
+    fn lock_master(&mut self) {
+        self.state_lock.lock_master();
+
+        self.inner
+            .iter_mut()
+            .for_each(|obj| obj.lock_master())
+    }
+
+    fn unlock_master(&mut self) {
+        self.state_lock.unlock_master();
+
+        if self.state_lock.personal() {
+            return
+        }
+
+        self.inner
+            .iter_mut()
+            .for_each(|obj| obj.unlock_master())
     }
 }
 impl Object for Starter {

@@ -1,6 +1,6 @@
 use crate::object::{object_type::{literal::Literal, ObjectType}, NOTCH_PAD, NOTCH_WIDTH};
 
-use super::{Style, AsStyle};
+use super::{Style, ToStyle};
 
 const LITERAL_WIDTH: f64 = 30.0;
 const LITERAL_HEIGHT: f64 = 30.0;
@@ -10,10 +10,10 @@ pub struct LiteralStyle<'s> {
 }
 impl<'s> Style for LiteralStyle<'s> {}
 
-impl<'s> AsStyle for &'s Literal {
+impl<'s> ToStyle for &'s Literal {
     type Style = LiteralStyle<'s>;
 
-    fn as_style(self) -> Self::Style {
+    fn to_style(self) -> Self::Style {
         LiteralStyle::from(self)
     }
 }
@@ -31,7 +31,7 @@ impl<'s> TryFrom<&'s ObjectType> for LiteralStyle<'s> {
 
     fn try_from(object: &'s ObjectType) -> Result<Self, Self::Error> {
         match object {
-            ObjectType::Literal(literal) => Ok(literal.as_style()),
+            ObjectType::Literal(literal) => Ok(literal.to_style()),
             object => Err(object),
         }
     }

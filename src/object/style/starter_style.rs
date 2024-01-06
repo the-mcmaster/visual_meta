@@ -1,6 +1,6 @@
 use crate::object::{object_type::{starter::Starter, ObjectType}, NOTCH_WIDTH, NOTCH_PAD};
 
-use super::{Style, AsStyle};
+use super::{Style, ToStyle};
 
 const STARTER_WIDTH: f64 = 30.0;
 
@@ -9,10 +9,10 @@ pub struct StarterStyle<'s> {
 }
 impl<'s> Style for StarterStyle<'s> {}
 
-impl<'s> AsStyle for &'s Starter {
+impl<'s> ToStyle for &'s Starter {
     type Style = StarterStyle<'s>;
 
-    fn as_style(self) -> Self::Style {
+    fn to_style(self) -> Self::Style {
         StarterStyle::from(self)
     }
 }
@@ -30,7 +30,7 @@ impl<'s> TryFrom<&'s ObjectType> for StarterStyle<'s> {
 
     fn try_from(object: &'s ObjectType) -> Result<Self, Self::Error> {
         match object {
-            ObjectType::Starter(starter) => Ok(starter.as_style()),
+            ObjectType::Starter(starter) => Ok(starter.to_style()),
             object => Err(object),
         }
     }
