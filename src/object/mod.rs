@@ -188,6 +188,11 @@ impl Draw for ObjectHandler {
     }
 }
 
+/// Movement methods for an object.
+/// 
+/// This trait is not effected by the lockable trait. If the object
+/// is not supposed to move, then this needs to be determined prior
+/// to using these methods.
 trait Movement {
     /// The position that all parts of the object are derived from.
     /// 
@@ -206,19 +211,21 @@ trait Movement {
 }
 
 trait Hitbox {
+    type Response;
+
     /// Hitbox for only the object.
     /// - In other words, not the inside of it (if it even had an inside!).
     /// 
     /// Returns the id of the object if something was hit
-    fn is_outer(&self, position: Point) -> Option<Id>;
+    fn is_outer(&self, position: Point) -> Option<Self::Response>;
 
     /// Hitbox for anything that is inside of it.
     /// 
     /// Returns the id of the hit position, if anything was hit.
-    fn is_inner(&self, position: Point) -> Option<Id>;
+    fn is_inner(&self, position: Point) -> Option<Self::Response>;
 
     /// When you only car if it hit anything...
-    fn is_hit(&self, position: Point) -> Option<Id> {
+    fn is_hit(&self, position: Point) -> Option<Self::Response> {
         
         let outer_hit = self.is_outer(position);
         
@@ -312,7 +319,7 @@ trait Lockable {
     fn unlock_master(&mut self);
 }
 
-trait Object: Hitbox + Movement + Draw + Lockable {
+trait Object: Hitbox<Response = Id> + Movement + Draw + Lockable {
     /// Returns the internal id of the parent object.
     /// 
     /// ## Safety

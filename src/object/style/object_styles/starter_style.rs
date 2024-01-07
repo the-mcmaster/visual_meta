@@ -1,13 +1,7 @@
-use crate::object::{object_type::{starter::Starter, ObjectType}, NOTCH_WIDTH, NOTCH_PAD};
-
-use super::{Style, ToStyle};
+use crate::object::{object_type::{starter::Starter, ObjectType}, NOTCH_WIDTH, NOTCH_PAD, Lockable, style::{StarterStyle, ToStyle}};
 
 const STARTER_WIDTH: f64 = 30.0;
 
-pub struct StarterStyle<'s> {
-    _starter: &'s Starter
-}
-impl<'s> Style for StarterStyle<'s> {}
 
 impl<'s> ToStyle for &'s Starter {
     type Style = StarterStyle<'s>;
@@ -20,7 +14,7 @@ impl<'s> ToStyle for &'s Starter {
 impl<'s> From<&'s Starter> for StarterStyle<'s> {
     fn from(starter: &'s Starter) -> Self {
         StarterStyle {
-            _starter : starter
+            starter : starter
         }
     }
 }
@@ -48,5 +42,17 @@ impl<'s> StarterStyle<'s> {
 
     pub fn height(&self) -> f64 {
         Starter::STARTER_HEIGHT
+    }
+
+    pub fn fill_color(&self) -> &str {
+        if !self.starter.parent_locked().is_some() {
+            "#00ffff"
+        } else {
+            "#333333"
+        }
+    }
+
+    pub fn outline_color(&self) -> &str {
+        "#000000"
     }
 }

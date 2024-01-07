@@ -32,12 +32,23 @@ pub struct Group {
 }
 impl Group {
     pub fn new(id: Id) -> Self {
-        Group {
+        let mut group = Group {
             id: id.unwrap(),
             position: Point(0.0, 0.0),
             inner: vec![],
             state_lock: Lock::default()
+        };
+        
+        // size and position the lock correctly
+        {
+            let lock_size = group.to_style().state_lock_size();
+            group.state_lock.set_size(lock_size);
+
+            let state_lock_position = group.to_style().state_lock_position();
+            group.state_lock.set_position(state_lock_position);
         }
+        
+        group
     }
 
     pub fn iter(&self) -> Iter<'_, ObjectType> {
@@ -63,7 +74,7 @@ impl Group {
 impl Group {
 
     pub fn shift_first_to_inner(&mut self) {
-        let upper_height = self.to_style().upper_tag_height();
+        let upper_height = self.to_style().upper_height();
         let side_width = self.to_style().side_width();
 
         if self.inner.is_empty() {
@@ -133,7 +144,7 @@ impl Group {
             return 0;
         }
         
-        let mut base_y = style.upper_tag_height();
+        let mut base_y = style.upper_height();
         let output_index = self.iter()
             .enumerate()
             .find_map(|(index, obj)| {
@@ -151,7 +162,7 @@ impl Group {
         let style = self.to_style();
         
         let upper_width = style.upper_width();
-        let upper_height = style.upper_tag_height();
+        let upper_height = style.upper_height();
 
         let Point(x, y) = position;
         let Point(x_1, y_1) = self.anchor_position();
@@ -167,7 +178,7 @@ impl Group {
         let style = self.to_style();
         
         let side_width = style.side_width();
-        let upper_height = style.upper_tag_height();
+        let upper_height = style.upper_height();
         let inner_height = style.inner_height();
 
         let Point(x, y) = position;
@@ -184,9 +195,9 @@ impl Group {
         let style = self.to_style();
         
         let lower_width = style.lower_width();
-        let upper_height = style.upper_tag_height();
+        let upper_height = style.upper_height();
         let inner_height = style.inner_height();
-        let lower_height = style.lower_tag_height();
+        let lower_height = style.lower_height();
 
         let Point(x, y) = position;
 
@@ -202,16 +213,15 @@ impl Group {
 impl Draw for Group {
     fn draw(&self, ctx: &CanvasRenderingContext2d) {
         let style = self.to_style();
+        
         let upper_width = style.upper_width();
-
-        let upper_height = style.upper_tag_height();
-        let inner_height = style.inner_height();
-        let lower_height = style.lower_tag_height();
-        let outer_height = upper_height + inner_height + lower_height;
-
+        let side_width = style.side_width();
         let lower_width = style.lower_width();
 
-        let side_width = style.side_width();
+        let upper_height = style.upper_height();
+        let inner_height = style.inner_height();
+        let lower_height = style.lower_height();
+        let outer_height = upper_height + inner_height + lower_height;
 
         let Point(x, y) = self.position;
 
@@ -257,10 +267,9 @@ impl Draw for Group {
         {
 
             ctx.begin_path();
-            
-            let fill_color = "#00ff00";
+        
             ctx.set_line_width(0.0);
-            ctx.set_fill_style(&JsValue::from(fill_color));
+            ctx.set_fill_style(&JsValue::from(style.fill_color()));
             
             let first = verticies[0];
             ctx.move_to(first.0, first.1);
@@ -278,9 +287,8 @@ impl Draw for Group {
 
             ctx.begin_path();
 
-            let outline_color = "#000000";
             ctx.set_line_width(1.0);
-            ctx.set_fill_style(&JsValue::from(outline_color));
+            ctx.set_fill_style(&JsValue::from(style.outline_color()));
 
             let first = verticies[0];
             ctx.move_to(first.0, first.1);
@@ -291,6 +299,8 @@ impl Draw for Group {
             ctx.stroke();
             
         }
+
+        self.state_lock.draw(ctx);
 
         self.inner
             .iter()
@@ -307,6 +317,8 @@ impl Movement for Group {
         
         self.position = new_position;
 
+        self.state_lock.shift_position(movement);
+
         self.inner
             .iter_mut()
             .for_each(|obj| obj.shift_position(movement));
@@ -314,6 +326,8 @@ impl Movement for Group {
 
     fn shift_position(&mut self, movement: Displacement) {
         self.position = self.anchor_position() + movement;
+
+        self.state_lock.shift_position(movement);
 
         self.inner
             .iter_mut()
@@ -337,6 +351,8 @@ impl Movement for Group {
     }
 }
 impl Hitbox for Group {
+    type Response = Id;
+    
     fn is_outer(&self, position: Point) -> Option<Id> {
         let id = unsafe{ self.id() };
         if self.within_upper(position) || self.within_side(position) || self.within_lower(position) {
@@ -358,7 +374,7 @@ impl Hitbox for Group {
 }
 impl Lockable for Group {
     fn parent_locked(&self) -> Option<Id> {
-        if self.state_lock.master() || self.state_lock.personal() {
+        if self.state_lock.master_locked() || self.state_lock.personal_locked() {
             Some(unsafe{ self.id() })
         } else {
             None
@@ -393,7 +409,7 @@ impl Lockable for Group {
     fn unlock_master(&mut self) {
         self.state_lock.unlock_master();
 
-        if self.state_lock.personal() {
+        if self.state_lock.personal_locked() {
             return
         }
 

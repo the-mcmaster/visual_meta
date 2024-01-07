@@ -31,7 +31,6 @@ use ObjectType::*;
 /// This will automatically implement all
 /// object methods.
 macro_rules! auto_implement {
-    () => {};
     ($self_:ident.$function_ident:ident$function_args:tt) => {
         match $self_ {
             Starter(obj) => obj.$function_ident$function_args,
@@ -64,6 +63,8 @@ impl Draw for ObjectType {
     }
 }
 impl Hitbox for ObjectType {
+    type Response = Id;
+    
     fn is_outer(&self, position: Point) -> Option<Id> {
         auto_implement!{self.is_outer(position)}
     }

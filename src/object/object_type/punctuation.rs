@@ -33,6 +33,8 @@ impl Punctuation {
     }
 }
 impl Hitbox for Punctuation {
+    type Response = Id;
+    
     fn is_outer(&self, position: Point) -> Option<Id> {
         let style = self.to_style();
 
@@ -88,9 +90,8 @@ impl Draw for Punctuation {
 
             ctx.begin_path();
             
-            let fill_color = "#0000ff";
             ctx.set_line_width(0.0);
-            ctx.set_fill_style(&JsValue::from(fill_color));
+            ctx.set_fill_style(&JsValue::from(style.fill_color()));
             
             let first = verticies[0];
             ctx.move_to(first.0, first.1);
@@ -108,9 +109,8 @@ impl Draw for Punctuation {
 
             ctx.begin_path();
 
-            let outline_color = "#000000";
             ctx.set_line_width(1.0);
-            ctx.set_fill_style(&JsValue::from(outline_color));
+            ctx.set_fill_style(&JsValue::from(style.outline_color()));
 
             let first = verticies[0];
             ctx.move_to(first.0, first.1);
@@ -148,7 +148,7 @@ impl Movement for Punctuation {
 }
 impl Lockable for Punctuation {
     fn parent_locked(&self) -> Option<Id> {
-        if self.state_lock.master() || self.state_lock.personal() {
+        if self.state_lock.master_locked() || self.state_lock.personal_locked() {
             Some(unsafe{ self.id() })
         } else {
             None

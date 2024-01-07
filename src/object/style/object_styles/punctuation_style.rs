@@ -1,14 +1,7 @@
-use crate::object::{object_type::{punctuation::Punctuation, ObjectType}, NOTCH_PAD, NOTCH_WIDTH};
-
-use super::{Style, ToStyle};
+use crate::object::{object_type::{punctuation::Punctuation, ObjectType}, NOTCH_PAD, NOTCH_WIDTH, Lockable, style::{PunctuationStyle, ToStyle}};
 
 const PUNCTUATION_WIDTH: f64 = 30.0;
 const PUNCTUATION_HEIGHT: f64 = 30.0;
-
-pub struct PunctuationStyle<'s> {
-    _punctuation: &'s Punctuation
-}
-impl<'s> Style for PunctuationStyle<'s> {}
 
 impl<'s> ToStyle for &'s Punctuation {
     type Style = PunctuationStyle<'s>;
@@ -21,7 +14,7 @@ impl<'s> ToStyle for &'s Punctuation {
 impl<'s> From<&'s Punctuation> for PunctuationStyle<'s> {
     fn from(punctuation: &'s Punctuation) -> Self {
         PunctuationStyle {
-            _punctuation : punctuation
+            punctuation : punctuation
         }
     }
 }
@@ -48,5 +41,17 @@ impl<'s> PunctuationStyle<'s> {
 
     pub fn height(&self) -> f64 {
         PUNCTUATION_HEIGHT
+    }
+
+    pub fn fill_color(&self) -> &str {
+        if !self.punctuation.parent_locked().is_some() {
+            "#0000ff"
+        } else {
+            "#333333"
+        }
+    }
+
+    pub fn outline_color(&self) -> &str {
+        "#000000"
     }
 }
