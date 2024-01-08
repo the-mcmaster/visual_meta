@@ -44,7 +44,7 @@ impl Starter {
         self.inner.is_empty()
     }
 
-    fn iter(&self) -> Iter<'_, ObjectType> {
+    pub fn iter(&self) -> Iter<'_, ObjectType> {
         self.inner.iter()
     }
 

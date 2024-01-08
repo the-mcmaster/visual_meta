@@ -29,6 +29,8 @@ impl Movement for Starter {
     fn shift_to_exit(&self, next: &mut ObjectType) {
         let style = self.to_style();
 
-        next.set_position(self.position + Displacement(0.0, style.height()))
+        let exit_anchor = self.position + Displacement(0.0, style.upper_height());
+        
+        next.set_position(exit_anchor);
     }
 }

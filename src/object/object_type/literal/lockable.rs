@@ -1,0 +1,31 @@
+use crate::object::{id::Id, object_type::Literal, Lockable, Object};
+
+impl Lockable for Literal {
+    fn parent_locked(&self) -> Option<Id> {
+        if self.state_lock.master_locked() || self.state_lock.personal_locked() {
+            Some(unsafe{ self.id() })
+        } else {
+            None
+        }
+    }
+
+    fn child_locked(&self) -> Option<Id> {
+        None
+    }
+
+    fn lock_personal(&mut self) {
+        self.state_lock.lock_personal()
+    }
+
+    fn unlock_personal(&mut self) {
+        self.state_lock.unlock_personal()
+    }
+
+    fn lock_master(&mut self) {
+        self.state_lock.lock_master()
+    }
+
+    fn unlock_master(&mut self) {
+        self.state_lock.unlock_master()
+    }
+}

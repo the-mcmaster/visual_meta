@@ -47,12 +47,6 @@ impl Movement for Group {
 
         let exit_anchor = self.anchor_position() + Displacement(0.0, outer_height);
 
-        use ObjectType::*;
-        match next {
-            Starter(starter) => starter.set_position(exit_anchor + Displacement(0.0, starter.to_style().height())),
-            Punctuation(obj) => obj.set_position(exit_anchor),
-            Literal(obj) => obj.set_position(exit_anchor),
-            Group(obj) => obj.set_position(exit_anchor),
-        }
+        next.set_position(exit_anchor);
     }
 }

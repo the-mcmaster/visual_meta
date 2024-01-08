@@ -41,8 +41,29 @@ impl<'s> StarterStyle<'s> {
         DEFAULT_WIDTH
     }
 
-    pub fn height(&self) -> f64 {
+    pub fn upper_height(&self) -> f64 {
         STARTER_HEIGHT
+    }
+
+    pub fn inner_height(&self) -> f64 {
+        let mut inner_height = 0.0;
+
+        use ObjectType::*;
+        self.starter
+            .iter()
+            .map(|obj| match obj {
+                Starter(obj) => obj.to_style().outer_height(),
+                Punctuation(obj) => obj.to_style().height(),
+                Literal(obj) => obj.to_style().height(),
+                Group(obj) => obj.to_style().outer_height(),
+            })
+            .for_each(|height| inner_height += height);
+        
+        inner_height
+    }
+
+    pub fn outer_height(&self) -> f64 {
+        self.upper_height() + self.inner_height()
     }
 
     pub fn fill_color(&self) -> &str {
@@ -63,7 +84,7 @@ impl<'s> StarterStyle<'s> {
 
     pub fn state_lock_position(&self) -> Point {
         let anchor = self.starter.anchor_position();
-        let padding = (self.height() - STATE_LOCK_SIZE) * 0.5;
+        let padding = (self.upper_height() - STATE_LOCK_SIZE) * 0.5;
         anchor + Displacement(self.width() - (STATE_LOCK_SIZE + padding), padding)
     }
 }

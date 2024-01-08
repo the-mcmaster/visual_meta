@@ -9,7 +9,7 @@ impl Hitbox for Starter {
         let Point(x, y) = position;
 
         let Point(x_1, y_1) = self.position;
-        let Point(x_2, y_2) = self.position + Displacement(style.width(), style.height());
+        let Point(x_2, y_2) = self.position + Displacement(style.width(), style.upper_height());
 
         let within_x = x_1 <= x && x < x_2;
         let within_y = y_1 <= y && y < y_2;

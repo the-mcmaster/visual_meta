@@ -60,7 +60,7 @@ impl Group {
     }
 }
 impl Group {
-    pub(self) fn within_upper(&self, position: Point) -> bool {
+    pub(super) fn within_upper(&self, position: Point) -> bool {
         let style = self.to_style();
         
         let upper_width = style.upper_width();
@@ -76,7 +76,7 @@ impl Group {
         within_x && within_y
     }
 
-    pub(self) fn within_side(&self, position: Point) -> bool {
+    pub(super) fn within_side(&self, position: Point) -> bool {
         let style = self.to_style();
         
         let side_width = style.side_width();
@@ -93,7 +93,7 @@ impl Group {
         within_x && within_y
     }
 
-    pub(self) fn within_lower(&self, position: Point) -> bool {
+    pub(super) fn within_lower(&self, position: Point) -> bool {
         let style = self.to_style();
         
         let lower_width = style.lower_width();

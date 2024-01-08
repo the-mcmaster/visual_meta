@@ -27,6 +27,12 @@ impl ObjectType {
             _ => false
         }
     }
+    fn is_group(&self) -> bool {
+        match self {
+            Group(_) => true,
+            _ => false
+        }
+    }
 }
 
 

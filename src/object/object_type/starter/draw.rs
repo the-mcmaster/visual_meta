@@ -6,23 +6,25 @@ use crate::{object::{NOTCH_PAD, NOTCH_WIDTH, NOTCH_HEIGHT, object_type::Starter,
 impl Draw for Starter {
     fn draw(&self, ctx: &CanvasRenderingContext2d) {
         let style = self.to_style();
+        let width = style.width();
+        let height = style.upper_height();
 
         let Point(x, y) = self.position;
 
         let verticies = [
             (x,                                                                 y), // TOP-LEFT
             
-            (x + style.width(),                                                 y), // TOP-RIGHT
+            (x + width,                                                         y), // TOP-RIGHT
             
-            (x + style.width(),                                                 y + style.height()), // BOTTOM-RIGHT
+            (x + width,                                                         y + height), // BOTTOM-RIGHT
 
-            (x + NOTCH_PAD + NOTCH_WIDTH,                                       y + style.height()),                // >>
-            (x + NOTCH_PAD + NOTCH_WIDTH,                                       y + style.height() + NOTCH_HEIGHT), // Exit Notch
-            (x + NOTCH_PAD,                                                     y + style.height() + NOTCH_HEIGHT), // 
-            (x + NOTCH_PAD,                                                     y + style.height()),                // >>
+            (x + NOTCH_PAD + NOTCH_WIDTH,                                       y + height),                // >>
+            (x + NOTCH_PAD + NOTCH_WIDTH,                                       y + height + NOTCH_HEIGHT), // Exit Notch
+            (x + NOTCH_PAD,                                                     y + height + NOTCH_HEIGHT), // 
+            (x + NOTCH_PAD,                                                     y + height),                // >>
 
             
-            (x,                                                                 y + style.height()), // BOTTOM-LEFT
+            (x,                                                                 y + height), // BOTTOM-LEFT
         ];
 
         // Draw base component

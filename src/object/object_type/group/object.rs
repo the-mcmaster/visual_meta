@@ -36,7 +36,7 @@ impl Group {
         let inner_anchors = self.iter()
             .map(|obj| match obj {
                 ObjectType::Group(obj) => obj.to_style().outer_height(),
-                ObjectType::Starter(obj) => obj.to_style().height(),
+                ObjectType::Starter(obj) => obj.to_style().outer_height(),
                 ObjectType::Punctuation(obj) => obj.to_style().height(),
                 ObjectType::Literal(obj) => obj.to_style().height(),
             })
@@ -94,7 +94,7 @@ impl Object for Group {
             use ObjectType::*;
             let height = match obj {
                 Group(obj) => obj.to_style().outer_height(),
-                Starter(obj) => obj.to_style().height(),
+                Starter(obj) => obj.to_style().outer_height(),
                 Punctuation(obj) => obj.to_style().height(),
                 Literal(obj) => obj.to_style().height(),
             };
@@ -141,13 +141,31 @@ impl Object for Group {
 
             match found_index {
                 Some(index) => {
-                    if self.inner[index].is_singleton() {
+                    let parent = &mut self.inner[index];
+                    if parent.is_singleton() {
                         self.inner.insert(index + 1, object);
                         
                         None
 
+                    } else if parent.is_group() {
+                        let group = match parent {
+                            ObjectType::Group(group) => group,
+                            _ => unimplemented!()
+                        };
+
+                        if group.within_lower(position) {
+                            self.inner.insert(index + 1, object);
+
+                            None
+
+                        } else {
+                            let failed_insert = parent.insert_into(object, position);
+
+                            failed_insert
+
+                        }
                     } else {
-                        let failed_insert = self.inner[index].insert_into(object, position);
+                        let failed_insert = parent.insert_into(object, position);
                         
                         failed_insert
 

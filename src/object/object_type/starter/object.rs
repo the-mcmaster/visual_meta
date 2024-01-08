@@ -13,13 +13,13 @@ impl Starter {
 
         let style = self.to_style();
 
-        let exit_anchor = self.anchor_position() + Displacement(0.0, style.height());
+        let exit_anchor = self.anchor_position() + Displacement(0.0, style.upper_height());
         let mut additional_height = 0.0;
 
         let inner_anchors = self.iter()
             .map(|obj| match obj {
                 ObjectType::Group(obj) => obj.to_style().outer_height(),
-                ObjectType::Starter(obj) => obj.to_style().height(),
+                ObjectType::Starter(obj) => obj.to_style().outer_height(),
                 ObjectType::Punctuation(obj) => obj.to_style().height(),
                 ObjectType::Literal(obj) => obj.to_style().height(),
             })
@@ -75,12 +75,12 @@ impl Object for Starter {
             use ObjectType::*;
             let height = match obj {
                 Group(obj) => obj.to_style().outer_height(),
-                Starter(obj) => obj.to_style().height(),
+                Starter(obj) => obj.to_style().outer_height(),
                 Punctuation(obj) => obj.to_style().height(),
                 Literal(obj) => obj.to_style().height(),
             };
 
-            let Point(_, y_1) = self.anchor_position();
+            let Point(_, y_1) = obj.anchor_position();
             let y_2 = y_1 + height;
 
             y_1 <= y && y < y_2
@@ -90,7 +90,7 @@ impl Object for Starter {
         let within_upper = {
             let style = self.to_style();
             let Point(_, y_1) = self.anchor_position();
-            let y_2 = y_1 + style.height();
+            let y_2 = y_1 + style.upper_height();
 
             y_1 <= y && y < y_2
         };
@@ -111,13 +111,32 @@ impl Object for Starter {
 
             match found_index {
                 Some(index) => {
-                    if self.inner[index].is_singleton() {
+                    let parent = &mut self.inner[index];
+                    
+                    if parent.is_singleton() {
                         self.inner.insert(index + 1, object);
                         
                         None
 
+                    } else if parent.is_group() {
+                        let group = match parent {
+                            ObjectType::Group(group) => group,
+                            _ => unimplemented!()
+                        };
+
+                        if group.within_lower(position) {
+                            self.inner.insert(index + 1, object);
+
+                            None
+
+                        } else {
+                            let failed_insert = parent.insert_into(object, position);
+
+                            failed_insert
+
+                        }
                     } else {
-                        let failed_insert = self.inner[index].insert_into(object, position);
+                        let failed_insert = parent.insert_into(object, position);
                         
                         failed_insert
 

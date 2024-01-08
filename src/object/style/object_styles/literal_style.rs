@@ -1,7 +1,8 @@
-use crate::object::{object_type::{Literal, ObjectType}, NOTCH_PAD, NOTCH_WIDTH, Lockable, style::{LiteralStyle, ToStyle}};
+use crate::{object::{object_type::{Literal, ObjectType}, NOTCH_PAD, NOTCH_WIDTH, Lockable, style::{LiteralStyle, ToStyle}, Movement}, geometry::{Displacement, Point}};
 
-const LITERAL_WIDTH: f64 = 30.0;
-const LITERAL_HEIGHT: f64 = 30.0;
+const STATE_LOCK_SIZE: f64 = LITERAL_HEIGHT * 0.8;
+
+pub const LITERAL_HEIGHT: f64 = 30.0;
 
 impl<'s> ToStyle for &'s Literal {
     type Style = LiteralStyle<'s>;
@@ -31,12 +32,11 @@ impl<'s> TryFrom<&'s ObjectType> for LiteralStyle<'s> {
 }
 
 impl<'s> LiteralStyle<'s> {
-    pub fn tag_width(&self) -> f64 {
-        LITERAL_WIDTH
-    }
-
     pub fn width(&self) -> f64 {
-        NOTCH_PAD + NOTCH_WIDTH + self.tag_width()
+        const MIN_ADDITIONAL: f64 = LITERAL_HEIGHT;
+        const DEFAULT_WIDTH: f64 = NOTCH_PAD + NOTCH_WIDTH + MIN_ADDITIONAL;
+
+        DEFAULT_WIDTH
     }
 
     pub fn height(&self) -> f64 {
@@ -53,5 +53,15 @@ impl<'s> LiteralStyle<'s> {
 
     pub fn outline_color(&self) -> &str {
         "000000"
+    }
+
+    pub fn state_lock_size(&self) -> f64 {
+        STATE_LOCK_SIZE
+    }
+
+    pub fn state_lock_position(&self) -> Point {
+        let anchor = self.literal.anchor_position();
+        let padding = (self.height() - STATE_LOCK_SIZE) * 0.5;
+        anchor + Displacement(self.width() - (STATE_LOCK_SIZE + padding), padding)
     }
 }

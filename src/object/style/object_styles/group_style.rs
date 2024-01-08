@@ -136,7 +136,7 @@ impl<'s> GroupStyle<'s> {
             .iter()
             .for_each(|obj| {
                 height += match obj {
-                    ObjectType::Starter(obj) => obj.to_style().height(),
+                    ObjectType::Starter(obj) => obj.to_style().outer_height(),
                     ObjectType::Punctuation(obj) => obj.to_style().height(),
                     ObjectType::Literal(obj) => obj.to_style().height(),
                     ObjectType::Group(obj) => obj.to_style().outer_height(),

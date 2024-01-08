@@ -133,11 +133,9 @@ impl Movement for Punctuation {
     fn shift_to_exit(&self, next: &mut ObjectType) {
         let height = self.to_style().height();
 
-        use ObjectType::*;
-        match next {
-            Starter(starter) => starter.set_position(self.position + Displacement(0.0, starter.to_style().height() + height)),
-            obj => obj.set_position(self.position + Displacement(0.0, height)),
-        }
+        let exit_anchor = self.position + Displacement(0.0, height);
+
+        next.set_position(exit_anchor);
     }
 }
 impl Lockable for Punctuation {
