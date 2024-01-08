@@ -1,9 +1,9 @@
 use crate::{object::{object_type::{Starter, ObjectType}, NOTCH_WIDTH, NOTCH_PAD, Lockable, style::{StarterStyle, ToStyle}, Movement}, geometry::{Point, Displacement}};
 
-const STARTER_WIDTH: f64 = STATE_LOCK_SIZE + PLAY_BUTTON_SIZE;
+const STATE_LOCK_SIZE: f64 = STARTER_HEIGHT * 0.8;
+const _PLAY_BUTTON_SIZE: f64 = STARTER_HEIGHT * 0.8;
+
 pub const STARTER_HEIGHT: f64 = 30.0;
-const STATE_LOCK_SIZE: f64 = 20.0;
-const PLAY_BUTTON_SIZE: f64 = 20.0;
 
 impl<'s> ToStyle for &'s Starter {
     type Style = StarterStyle<'s>;
@@ -34,12 +34,11 @@ impl<'s> TryFrom<&'s ObjectType> for StarterStyle<'s> {
 
 impl<'s> StarterStyle<'s> {
 
-    pub fn tag_width(&self) -> f64 {
-        STARTER_WIDTH
-    }
-
     pub fn width(&self) -> f64 {
-        NOTCH_PAD + NOTCH_WIDTH + self.tag_width()
+        const MIN_ADDITIONAL: f64 = STARTER_HEIGHT * 2.0;
+        const DEFAULT_WIDTH: f64 = NOTCH_PAD + NOTCH_WIDTH + MIN_ADDITIONAL;
+
+        DEFAULT_WIDTH
     }
 
     pub fn height(&self) -> f64 {
@@ -58,9 +57,13 @@ impl<'s> StarterStyle<'s> {
         "#000000"
     }
 
+    pub fn state_lock_size(&self) -> f64 {
+        STATE_LOCK_SIZE
+    }
+
     pub fn state_lock_position(&self) -> Point {
         let anchor = self.starter.anchor_position();
         let padding = (self.height() - STATE_LOCK_SIZE) * 0.5;
-        anchor + Displacement(self.width() - (STATE_LOCK_SIZE + padding), self.height() - padding)
+        anchor + Displacement(self.width() - (STATE_LOCK_SIZE + padding), padding)
     }
 }

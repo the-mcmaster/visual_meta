@@ -9,6 +9,8 @@ impl Movement for Starter {
         let movement = Displacement::from((self.position, new_position));
         self.position = new_position;
 
+        self.state_lock.shift_position(movement);
+
         self.inner
             .iter_mut()
             .for_each(|obj| obj.shift_position(movement));
@@ -16,6 +18,8 @@ impl Movement for Starter {
 
     fn shift_position(&mut self, movement: Displacement) {
         self.position = self.position + movement;
+
+        self.state_lock.shift_position(movement);
         
         self.inner
             .iter_mut()

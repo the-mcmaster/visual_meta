@@ -9,7 +9,7 @@ use std::slice::{Iter, IterMut};
 use crate::{
     object::{
         id::Id, 
-        interactables::Lock
+        interactables::Lock, style::ToStyle, Movement
     },
     geometry::Point
 };
@@ -21,12 +21,23 @@ impl Starter {
     pub fn new(id: Id) -> Starter {
         let id = id.unwrap();
 
-        Starter {
+        let mut starter = Starter {
             id,
             position: Point(0.0, 0.0),
             inner: vec![],
             state_lock: Lock::default()
+        };
+
+        // size and position the lock correctly
+        {
+            let lock_size = starter.to_style().state_lock_size();
+            starter.state_lock.set_size(lock_size);
+
+            let state_lock_position = starter.to_style().state_lock_position();
+            starter.state_lock.set_position(state_lock_position);
         }
+
+        starter
     }
 
     fn is_empty(&self) -> bool {
