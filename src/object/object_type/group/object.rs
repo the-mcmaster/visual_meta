@@ -1,4 +1,66 @@
-use crate::{object::{object_type::{ObjectType, Group}, id::Id, Object}, geometry::Point};
+use crate::{
+    object::{
+        object_type::{
+            ObjectType, 
+            Group
+        }, 
+        id::Id, 
+        Object, 
+        Movement, 
+        style::ToStyle,
+        Lockable
+    }, 
+    geometry::{
+        Point, 
+        Displacement
+    }
+};
+
+impl Group {
+    fn refresh_interactables(&mut self) {
+        let style = self.to_style();
+
+        self.state_lock.set_position(style.state_lock_position());
+    }
+    fn refresh_inner(&mut self) {
+        let style = self.to_style();
+        let anchor = self.anchor_position();
+
+        if self.is_empty() {
+            return
+        }
+
+        let top_inner_anchor = anchor + Displacement(style.side_width(), style.upper_height());
+        let mut additional_height = 0.0;
+
+        let inner_anchors = self.iter()
+            .map(|obj| match obj {
+                ObjectType::Group(obj) => obj.to_style().outer_height(),
+                ObjectType::Starter(obj) => obj.to_style().height(),
+                ObjectType::Punctuation(obj) => obj.to_style().height(),
+                ObjectType::Literal(obj) => obj.to_style().height(),
+            })
+            .map(|height| {
+                let output = top_inner_anchor + Displacement(0.0, additional_height);
+                
+                additional_height += height;
+                
+                output
+            })
+            .collect::<Vec<Point>>();
+
+        self.iter_mut()
+            .enumerate()
+            .for_each(|(index, object)| {
+                object.set_position(inner_anchors[index])
+            });
+    }
+
+    fn refresh(&mut self) {
+        self.refresh_inner();
+        self.refresh_interactables();
+    }
+}
 
 impl Object for Group {
     unsafe fn id(&self) -> Id {
@@ -15,16 +77,132 @@ impl Object for Group {
         } else {
             self.inner
                 .iter()
-                .find(|obj| obj.is_child_id(id))
-                .is_some()
+                .any(|obj| obj.is_child_id(id))
         }
     }
 
     fn insert_into(&mut self, object: ObjectType, position: Point) -> Option<ObjectType> {
-        todo!()
+        if self.is_locked() {
+            return Some(object);
+        }
+
+        if object.is_starter() {
+            return Some(object);
+        }
+
+        let within_vertical = |obj: &ObjectType, y: f64| {
+            use ObjectType::*;
+            let height = match obj {
+                Group(obj) => obj.to_style().outer_height(),
+                Starter(obj) => obj.to_style().height(),
+                Punctuation(obj) => obj.to_style().height(),
+                Literal(obj) => obj.to_style().height(),
+            };
+
+            let Point(_, y_1) = obj.anchor_position();
+            let y_2 = y_1 + height;
+
+            y_1 <= y && y < y_2
+        };
+
+        let failed_insert = if self.within_upper(position) {
+
+            self.inner.insert(0, object);
+
+            None
+
+        } else if self.within_lower(position) {
+
+            self.inner.push(object);
+
+            None
+
+        } else if self.within_side(position) {
+
+            let Point(_, y) = position;
+            let insert_index = self.iter()
+                .enumerate()
+                .find_map(|(index, obj)| {
+                    within_vertical(obj, y).then(|| index + 1)
+                })
+                .unwrap_or(self.inner.len());
+            self.inner.insert(insert_index, object);
+
+            None
+
+        } else /* is inner */ {
+            
+            let Point(_, y) = position;
+            let found_index = self.iter()
+                .enumerate()
+                .find_map(|(index, obj)| {
+                    within_vertical(obj, y).then(|| index)
+                });
+
+            match found_index {
+                Some(index) => {
+                    if self.inner[index].is_singleton() {
+                        self.inner.insert(index + 1, object);
+                        
+                        None
+
+                    } else {
+                        let failed_insert = self.inner[index].insert_into(object, position);
+                        
+                        failed_insert
+
+                    }
+                },
+                None => {
+                    self.inner.push(object);
+
+                    None
+                },
+            }
+
+        };
+
+        self.refresh();
+
+        failed_insert
     }
 
     fn retrieve(&mut self, id: Id) -> Option<ObjectType> {
-        todo!()
+        if self.is_locked() || self.is_empty() {
+            return None;
+        }
+
+        let found_object_index = self.iter()
+            .enumerate()
+            .find_map(|(index, obj)| obj.is_parent_id(&id).then(|| index));
+
+        let retrieved = if let Some(index) = found_object_index {
+
+            Some(self.inner.remove(index))
+
+        } else {
+            let identifier = id.unwrap();
+            // Safety:  The original identifier hasn't changed, and we are only accessing within
+            //          the scope of this object, so it is okay to create copies of this identifier
+            //          for retrieving.
+            let retrieved = self.iter_mut()
+                .find_map(|obj| {
+                    if let Some(retrieved) = obj.retrieve(unsafe{ Id::new(identifier) }) {
+                        Some(retrieved)
+                    } else {
+                        None
+                    }
+                });
+
+            retrieved
+        };
+
+        self.refresh();
+
+        retrieved
+    }
+
+    fn is_singleton(&self) -> bool {
+        false
     }
 }

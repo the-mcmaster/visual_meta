@@ -87,7 +87,7 @@ impl Hitbox for Lock {
         let within_x = x_1 <= x && x < x_2;
         let within_y = y_1 <= y && y < y_2;
 
-        (within_x && within_y).then(|| ())
+        (within_x && within_y).then_some(())
     }
 
     fn is_inner(&self, _position: Point) -> Option<Self::Response> {

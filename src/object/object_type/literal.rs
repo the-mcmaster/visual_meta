@@ -177,4 +177,8 @@ impl Object for Literal {
     fn retrieve(&mut self, _id: Id) -> Option<ObjectType> {
         None
     }
+
+    fn is_singleton(&self) -> bool {
+        true
+    }
 }

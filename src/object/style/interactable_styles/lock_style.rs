@@ -67,9 +67,9 @@ impl<'s> LockStyle<'s> {
             .unwrap();
 
         if MINIMUM_SIZE <= font_size {
-            return font_size
+            font_size
         } else {
-            return MINIMUM_SIZE;
+            MINIMUM_SIZE
         }
     }
 

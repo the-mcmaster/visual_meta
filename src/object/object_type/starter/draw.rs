@@ -1,0 +1,67 @@
+use wasm_bindgen::JsValue;
+use web_sys::CanvasRenderingContext2d;
+
+use crate::{object::{NOTCH_PAD, NOTCH_WIDTH, NOTCH_HEIGHT, object_type::Starter, style::ToStyle}, geometry::Point, canvas::Draw};
+
+impl Draw for Starter {
+    fn draw(&self, ctx: &CanvasRenderingContext2d) {
+        let style = self.to_style();
+
+        let Point(x, y) = self.position;
+
+        let verticies = [
+            (x,                                                                 y), // TOP-LEFT
+            
+            (x + style.width(),                                                 y), // TOP-RIGHT
+            
+            (x + style.width(),                                                 y + style.height()), // BOTTOM-RIGHT
+
+            (x + NOTCH_PAD + NOTCH_WIDTH,                                       y + style.height()),                // >>
+            (x + NOTCH_PAD + NOTCH_WIDTH,                                       y + style.height() + NOTCH_HEIGHT), // Exit Notch
+            (x + NOTCH_PAD,                                                     y + style.height() + NOTCH_HEIGHT), // 
+            (x + NOTCH_PAD,                                                     y + style.height()),                // >>
+
+            
+            (x,                                                                 y + style.height()), // BOTTOM-LEFT
+        ];
+
+        // Draw base component
+        {
+            ctx.begin_path();
+            
+            ctx.set_line_width(0.0);
+            ctx.set_fill_style(&JsValue::from(style.fill_color()));
+            
+            let first = verticies[0];
+            ctx.move_to(first.0, first.1);
+            for (x, y) in &verticies[1..] {
+                ctx.line_to(*x, *y);
+            }
+            ctx.close_path();
+            
+            ctx.fill();
+        }
+
+        // Draw outline
+        {
+            ctx.begin_path();
+
+            ctx.set_line_width(1.0);
+            ctx.set_fill_style(&JsValue::from(style.outline_color()));
+
+            let first = verticies[0];
+            ctx.move_to(first.0, first.1);
+            for (x, y) in &verticies[1..] {
+                ctx.line_to(*x, *y);
+            }
+            ctx.close_path();
+            ctx.stroke();
+            
+        }
+
+        self.inner
+            .iter()
+            .for_each(|obj| obj.draw(ctx));
+
+    }
+}

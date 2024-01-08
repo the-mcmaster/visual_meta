@@ -14,7 +14,7 @@ impl<'s> ToStyle for &'s Literal {
 impl<'s> From<&'s Literal> for LiteralStyle<'s> {
     fn from(literal: &'s Literal) -> Self {
         LiteralStyle {
-            literal : literal
+            literal
         }
     }
 }
@@ -44,7 +44,7 @@ impl<'s> LiteralStyle<'s> {
     }
 
     pub fn fill_color(&self) -> &str {
-        if !self.literal.parent_locked().is_some() {
+        if self.literal.parent_locked().is_none() {
             "#ffff00"
         } else {
             "#333333"

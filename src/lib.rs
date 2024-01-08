@@ -61,7 +61,7 @@ fn init(env: Rc<Enviroment>) -> Result<(HtmlCanvasElement, Sender<CanvasMsg>, Ca
         .get_context("2d")?
         .map_or(
             get_context_err,
-            |obj| Ok(obj)
+            Ok
         )?
         .dyn_into::<CanvasRenderingContext2d>()?;
 
@@ -111,7 +111,7 @@ fn main() -> Result<()> {
                 _ = sender.send(CanvasMsg::MouseDown(x, y));
             }
         }) as Box<dyn FnMut(_)>);
-        canvas_element.add_event_listener_with_callback("mousedown", &onmousedown.as_ref().unchecked_ref())?;
+        canvas_element.add_event_listener_with_callback("mousedown", onmousedown.as_ref().unchecked_ref())?;
         onmousedown.forget();
     }
     {
@@ -123,7 +123,7 @@ fn main() -> Result<()> {
                 _ = sender.send(CanvasMsg::MouseUp(x, y));
             }
         }) as Box<dyn FnMut(_)>);
-        canvas_element.add_event_listener_with_callback("mouseup", &onmouseup.as_ref().unchecked_ref())?;
+        canvas_element.add_event_listener_with_callback("mouseup", onmouseup.as_ref().unchecked_ref())?;
         onmouseup.forget();
     }
     {
@@ -135,7 +135,7 @@ fn main() -> Result<()> {
                 _ = sender.send(CanvasMsg::MouseMove(x, y));
             }
         }) as Box<dyn FnMut(_)>);
-        canvas_element.add_event_listener_with_callback("mousemove", &onmousemove.as_ref().unchecked_ref())?;
+        canvas_element.add_event_listener_with_callback("mousemove", onmousemove.as_ref().unchecked_ref())?;
         onmousemove.forget();
     }
 

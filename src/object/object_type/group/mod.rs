@@ -7,18 +7,13 @@ pub mod lockable;
 pub mod object;
 
 use crate::{
-    geometry::{
-        Point, 
-        Displacement
-    },
     object::{
-        Object, 
-        Hitbox, 
         Movement, 
         id::Id, 
         style::ToStyle,
         interactables::Lock
-    }
+    },
+    geometry::{Point, Displacement}
 };
 
 use super::{ObjectType, Group};
@@ -62,5 +57,58 @@ impl Group {
 
     pub fn last(&self) -> Option<&ObjectType> {
         self.inner.last()
+    }
+}
+impl Group {
+    pub(self) fn within_upper(&self, position: Point) -> bool {
+        let style = self.to_style();
+        
+        let upper_width = style.upper_width();
+        let upper_height = style.upper_height();
+
+        let Point(x, y) = position;
+        let Point(x_1, y_1) = self.anchor_position();
+        let Point(x_2, y_2) = self.anchor_position() + Displacement(upper_width, upper_height);
+
+        let within_x = x_1 <= x && x < x_2;
+        let within_y = y_1 <= y && y < y_2;
+
+        within_x && within_y
+    }
+
+    pub(self) fn within_side(&self, position: Point) -> bool {
+        let style = self.to_style();
+        
+        let side_width = style.side_width();
+        let upper_height = style.upper_height();
+        let inner_height = style.inner_height();
+
+        let Point(x, y) = position;
+        let Point(x_1, y_1) = self.anchor_position() + Displacement(0.0, upper_height);
+        let Point(x_2, y_2) = self.anchor_position() + Displacement(side_width, upper_height + inner_height);
+
+        let within_x = x_1 <= x && x < x_2;
+        let within_y = y_1 <= y && y < y_2;
+
+        within_x && within_y
+    }
+
+    pub(self) fn within_lower(&self, position: Point) -> bool {
+        let style = self.to_style();
+        
+        let lower_width = style.lower_width();
+        let upper_height = style.upper_height();
+        let inner_height = style.inner_height();
+        let lower_height = style.lower_height();
+
+        let Point(x, y) = position;
+
+        let Point(x_1, y_1) = self.anchor_position() + Displacement(0.0, upper_height + inner_height);
+        let Point(x_2, y_2) = self.anchor_position() + Displacement(lower_width, upper_height + inner_height + lower_height);
+
+        let within_x = x_1 <= x && x < x_2;
+        let within_y = y_1 <= y && y < y_2;
+
+        within_x && within_y
     }
 }

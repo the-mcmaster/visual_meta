@@ -1,7 +1,17 @@
 use wasm_bindgen::JsValue;
 use web_sys::CanvasRenderingContext2d;
 
-use crate::{object::{NOTCH_PAD, NOTCH_WIDTH, NOTCH_HEIGHT, object_type::Group, style::ToStyle}, geometry::Point, canvas::Draw};
+use crate::{
+    object::{
+        NOTCH_PAD, 
+        NOTCH_WIDTH, 
+        NOTCH_HEIGHT, 
+        object_type::Group, 
+        style::ToStyle
+    }, 
+    geometry::Point, 
+    canvas::Draw
+};
 
 impl Draw for Group {
     fn draw(&self, ctx: &CanvasRenderingContext2d) {

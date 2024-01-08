@@ -19,8 +19,15 @@ pub enum ObjectType {
     Literal(Literal),
     Group(Group),
 }
-
 use ObjectType::*;
+impl ObjectType {
+    fn is_starter(&self) -> bool {
+        match self {
+            Starter(_) => true,
+            _ => false
+        }
+    }
+}
 
 
 /// README (i):
@@ -113,6 +120,10 @@ impl Object for ObjectType {
 
     fn retrieve(&mut self, id: Id) -> Option<ObjectType> {
         auto_implement!{self.retrieve(id)}
+    }
+
+    fn is_singleton(&self) -> bool {
+        auto_implement!{self.is_singleton()}
     }
 }
 

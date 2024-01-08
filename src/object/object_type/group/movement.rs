@@ -1,4 +1,17 @@
-use crate::{object::{object_type::{ObjectType, Group}, Movement, style::ToStyle}, geometry::{Displacement, Point}};
+use crate::{
+    object::{
+        object_type::{
+            ObjectType, 
+            Group
+        }, 
+        Movement, 
+        style::ToStyle
+    }, 
+    geometry::{
+        Displacement, 
+        Point
+    }
+};
 
 impl Movement for Group {
     fn anchor_position(&self) -> Point {

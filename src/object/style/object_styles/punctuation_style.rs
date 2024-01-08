@@ -14,7 +14,7 @@ impl<'s> ToStyle for &'s Punctuation {
 impl<'s> From<&'s Punctuation> for PunctuationStyle<'s> {
     fn from(punctuation: &'s Punctuation) -> Self {
         PunctuationStyle {
-            punctuation : punctuation
+            punctuation
         }
     }
 }
@@ -44,7 +44,7 @@ impl<'s> PunctuationStyle<'s> {
     }
 
     pub fn fill_color(&self) -> &str {
-        if !self.punctuation.parent_locked().is_some() {
+        if self.punctuation.parent_locked().is_none() {
             "#0000ff"
         } else {
             "#333333"

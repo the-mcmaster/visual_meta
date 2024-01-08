@@ -1,7 +1,9 @@
-use crate::object::{object_type::{Starter, ObjectType}, NOTCH_WIDTH, NOTCH_PAD, Lockable, style::{StarterStyle, ToStyle}};
+use crate::{object::{object_type::{Starter, ObjectType}, NOTCH_WIDTH, NOTCH_PAD, Lockable, style::{StarterStyle, ToStyle}, Movement}, geometry::{Point, Displacement}};
 
-const STARTER_WIDTH: f64 = 30.0;
-
+const STARTER_WIDTH: f64 = STATE_LOCK_SIZE + PLAY_BUTTON_SIZE;
+pub const STARTER_HEIGHT: f64 = 30.0;
+const STATE_LOCK_SIZE: f64 = 20.0;
+const PLAY_BUTTON_SIZE: f64 = 20.0;
 
 impl<'s> ToStyle for &'s Starter {
     type Style = StarterStyle<'s>;
@@ -14,7 +16,7 @@ impl<'s> ToStyle for &'s Starter {
 impl<'s> From<&'s Starter> for StarterStyle<'s> {
     fn from(starter: &'s Starter) -> Self {
         StarterStyle {
-            starter : starter
+            starter
         }
     }
 }
@@ -41,11 +43,11 @@ impl<'s> StarterStyle<'s> {
     }
 
     pub fn height(&self) -> f64 {
-        Starter::STARTER_HEIGHT
+        STARTER_HEIGHT
     }
 
     pub fn fill_color(&self) -> &str {
-        if !self.starter.parent_locked().is_some() {
+        if self.starter.parent_locked().is_none() {
             "#00ffff"
         } else {
             "#333333"
@@ -54,5 +56,11 @@ impl<'s> StarterStyle<'s> {
 
     pub fn outline_color(&self) -> &str {
         "#000000"
+    }
+
+    pub fn state_lock_position(&self) -> Point {
+        let anchor = self.starter.anchor_position();
+        let padding = (self.height() - STATE_LOCK_SIZE) * 0.5;
+        anchor + Displacement(self.width() - (STATE_LOCK_SIZE + padding), self.height() - padding)
     }
 }

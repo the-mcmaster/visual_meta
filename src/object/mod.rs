@@ -18,8 +18,7 @@ use self::{
         Punctuation,
         Literal,
         Group
-    },
-    style::ToStyle
+    }
 };
 
 const NOTCH_PAD: f64 = 10.0;
@@ -76,11 +75,7 @@ impl ObjectHandler {
             .find_map(|(index, obj)| {
                 let found_obj_id = obj.is_hit(position);
 
-                if let Some(id) = found_obj_id {
-                    Some((index, id))
-                } else {
-                    None
-                }
+                found_obj_id.map(|id| (index, id))
             });
         
         let mut selected = match found_object_data {
@@ -104,36 +99,16 @@ impl ObjectHandler {
             None => return
         };
 
-        let default_move = |object: &mut ObjectType, position: Point| {
-            object.set_position(position)
-        };
-
-        match &mut selected {
-            ObjectType::Starter(starter) => {
-                let virtual_position = position + Displacement(0.0, starter.to_style().height());
-                default_move(&mut selected, virtual_position);
-            },
-            _ => default_move(&mut selected, position)
-        }
+        selected.set_position(position);
 
         self.selected = Some(selected);
     }
 
     fn mouse_move(&mut self, new_position: Point) {
-        let default_move = |object: &mut ObjectType, position: Point| {
-            object.set_position(position)
-        };
 
         if let Some(mut object) = self.selected.take() {
             
-            #[allow(unreachable_patterns)]
-            match &mut object {
-                ObjectType::Starter(starter) => {
-                    let virtual_position = new_position + Displacement(0.0, starter.to_style().height());
-                    default_move(&mut object, virtual_position);
-                },
-                _ => default_move(&mut object, new_position)
-            }
+            object.set_position(new_position);
 
             self.selected = Some(object);
         }
@@ -317,6 +292,10 @@ trait Lockable {
     /// Unlocks the master lock, propogating
     /// it to as many children as possible.
     fn unlock_master(&mut self);
+
+    fn is_locked(&self) -> bool {
+        self.parent_locked().is_some() || self.child_locked().is_some()
+    }
 }
 
 trait Object: Hitbox<Response = Id> + Movement + Draw + Lockable {
@@ -360,4 +339,12 @@ trait Object: Hitbox<Response = Id> + Movement + Draw + Lockable {
     /// This method is NOT "outer-safe". The caller is responsible for checking
     /// the parent before calling this method.
     fn retrieve(&mut self, id: Id) -> Option<ObjectType>;
+
+    /// Returns `true` if the object is a singleton, and `false` otherwise
+    /// 
+    /// A singleton is an object that is UNABLE to contain other objects.
+    /// 
+    /// For instance, a Group is NOT a singleton, because it holds a 
+    /// list of other objects.
+    fn is_singleton(&self) -> bool;
 }

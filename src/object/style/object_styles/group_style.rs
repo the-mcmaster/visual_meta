@@ -153,7 +153,7 @@ impl<'s> GroupStyle<'s> {
     }
 
     pub fn fill_color(&self) -> &str {
-        if !self.group.parent_locked().is_some() {
+        if self.group.parent_locked().is_none() {
             "#00ff00"
         } else {
             "#333333"
