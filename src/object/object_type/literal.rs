@@ -3,13 +3,8 @@ use web_sys::CanvasRenderingContext2d;
 
 use crate::{geometry::{Point, Displacement}, object::{Object, Hitbox, Movement, id::Id, NOTCH_PAD, NOTCH_WIDTH, NOTCH_HEIGHT, style::ToStyle, interactables::Lock, Lockable}, canvas::Draw};
 
-use super::ObjectType;
+use super::{ObjectType, Literal};
 
-pub struct Literal {
-    id: usize,
-    position: Point,
-    state_lock: Lock
-}
 impl Literal {
     pub fn new(id: Id) -> Self {
         Literal {

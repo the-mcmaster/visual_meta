@@ -15,13 +15,7 @@ use crate::{
     },
     canvas::Draw};
 
-use super::ObjectType;
-
-pub struct Punctuation {
-    id: usize,
-    position: Point,
-    state_lock: Lock,
-}
+use super::{ObjectType, Punctuation};
 
 impl Punctuation {
     pub fn new(id: Id) -> Self {

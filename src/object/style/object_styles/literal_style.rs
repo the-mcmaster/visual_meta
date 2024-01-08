@@ -1,4 +1,4 @@
-use crate::object::{object_type::{literal::Literal, ObjectType}, NOTCH_PAD, NOTCH_WIDTH, Lockable, style::{LiteralStyle, ToStyle}};
+use crate::object::{object_type::{Literal, ObjectType}, NOTCH_PAD, NOTCH_WIDTH, Lockable, style::{LiteralStyle, ToStyle}};
 
 const LITERAL_WIDTH: f64 = 30.0;
 const LITERAL_HEIGHT: f64 = 30.0;

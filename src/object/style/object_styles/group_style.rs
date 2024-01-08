@@ -1,4 +1,4 @@
-use crate::{object::{object_type::{group::Group, ObjectType}, NOTCH_WIDTH, NOTCH_PAD, Lockable, style::{ToStyle, GroupStyle}, Movement}, geometry::{Displacement, Point}};
+use crate::{object::{object_type::{Group, ObjectType}, NOTCH_WIDTH, NOTCH_PAD, Lockable, style::{ToStyle, GroupStyle}, Movement}, geometry::{Displacement, Point}};
 
 /// README
 /// The following const bindings 

@@ -149,6 +149,7 @@ fn main() -> Result<()> {
     canvas.add_literal();
 
     canvas.add_group();
+    canvas.add_group();
     
     *main_loop_outer_hook.borrow_mut() = Some({
         let env = env.clone();

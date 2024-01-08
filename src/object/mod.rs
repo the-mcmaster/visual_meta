@@ -14,10 +14,10 @@ use self::{
     },
     object_type::{
         ObjectType,
-        starter::Starter,
-        punctuation::Punctuation,
-        literal::Literal,
-        group::Group
+        Starter,
+        Punctuation,
+        Literal,
+        Group
     },
     style::ToStyle
 };

@@ -1,4 +1,4 @@
-use crate::object::{object_type::{punctuation::Punctuation, ObjectType}, NOTCH_PAD, NOTCH_WIDTH, Lockable, style::{PunctuationStyle, ToStyle}};
+use crate::object::{object_type::{Punctuation, ObjectType}, NOTCH_PAD, NOTCH_WIDTH, Lockable, style::{PunctuationStyle, ToStyle}};
 
 const PUNCTUATION_WIDTH: f64 = 30.0;
 const PUNCTUATION_HEIGHT: f64 = 30.0;

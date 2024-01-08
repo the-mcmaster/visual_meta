@@ -5,8 +5,7 @@ pub mod group;
 
 use crate::{geometry::Point, canvas::Draw};
 
-use super::{Object, Hitbox, id::Id, Movement, Lockable};
-use self::{starter::Starter, punctuation::Punctuation, literal::Literal, group::Group};
+use super::{Object, Hitbox, id::Id, Movement, Lockable, interactables::Lock};
 
 /// README (i):
 /// If you add an enum to ObjectType, you
@@ -136,4 +135,33 @@ impl From<Group> for ObjectType {
     fn from(group: Group) -> Self {
         Group(group)
     }
+}
+
+/// The block for starting a parse stream.
+/// 
+/// The `position` is the bottom-left corner of the parent-block.
+pub struct Starter {
+    id: usize,
+    position: Point,
+    inner: Vec<ObjectType>,
+    state_lock: Lock,
+}
+
+pub struct Punctuation {
+    id: usize,
+    position: Point,
+    state_lock: Lock,
+}
+
+pub struct Literal {
+    id: usize,
+    position: Point,
+    state_lock: Lock
+}
+
+pub struct Group {
+    id: usize,
+    position: Point,
+    inner: Vec<ObjectType>,
+    state_lock: Lock,
 }

@@ -1,4 +1,4 @@
-use crate::object::{object_type::{starter::Starter, ObjectType}, NOTCH_WIDTH, NOTCH_PAD, Lockable, style::{StarterStyle, ToStyle}};
+use crate::object::{object_type::{Starter, ObjectType}, NOTCH_WIDTH, NOTCH_PAD, Lockable, style::{StarterStyle, ToStyle}};
 
 const STARTER_WIDTH: f64 = 30.0;
 

@@ -3,17 +3,8 @@ use web_sys::CanvasRenderingContext2d;
 
 use crate::{object::{Hitbox, Object, id::Id, Movement, NOTCH_PAD, NOTCH_WIDTH, NOTCH_HEIGHT, style::ToStyle, interactables::Lock, Lockable}, geometry::{Point, Displacement}, canvas::Draw};
 
-use super::ObjectType;
+use super::{ObjectType, Starter};
 
-/// The block for starting a parse stream.
-/// 
-/// The `position` is the bottom-left corner of the parent-block.
-pub struct Starter {
-    id: usize,
-    position: Point,
-    inner: Vec<ObjectType>,
-    state_lock: Lock,
-}
 impl Starter {
     pub const STARTER_HEIGHT: f64 = 30.0;
 
@@ -258,74 +249,7 @@ impl Object for Starter {
     }
 
     fn insert_into(&mut self, object: ObjectType, position: Point) -> Option<ObjectType> {
-
-        match object {
-            ObjectType::Starter(_) => return Some(object),
-            _ => ()
-        }
-
-        let failed_insert = if self.is_outer(position).is_some() {
-
-            self.inner.insert(0, object);
-
-            None
-
-        } else /* is inner */ {
-
-            let id = self.inner
-                .iter()
-                .find_map(|obj| {
-                    obj.is_hit(position)
-                })?;
-
-            let found_parent_data = self.inner
-                .iter_mut()
-                .enumerate()
-                .find(|(_, obj)| obj.is_parent_id(&id));
-
-            if found_parent_data.is_none() {
-
-                let found_child_data = self.inner
-                    .iter_mut()
-                    .enumerate()
-                    .find(|(_index, obj)| obj.is_child_id(&id));
-
-                if found_child_data.is_none() {
-                    return Some(object);
-                }
-
-                let (index, child) = found_child_data.unwrap();
-                use ObjectType::*;
-                let failed_insert = match child {
-                    Starter(_) => Some(object),
-                    Group(group) => group.insert_into(object, position),
-                    _ => {
-                        self.inner.insert(index + 1, object);
-                        None
-                    },
-                };
-
-                return failed_insert;
-
-            } else /* some parent data */ {
-                let (parent_index, parent) = found_parent_data.unwrap();
-                let insert_object = match parent {
-                    ObjectType::Group(group) if group.within_upper(position) || group.within_side(position) => {
-                        group.insert_into(object, position)?
-                    },
-                    _ => object
-                };
-
-                self.inner.insert(parent_index + 1, insert_object);
-                
-                None
-            }
-
-        };
-
-        self.refresh_positions();
-
-        failed_insert
+        todo!()
     }
 
     fn retrieve(&mut self, id: Id) -> Option<ObjectType> {

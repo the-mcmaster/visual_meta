@@ -1,4 +1,4 @@
-use super::{object_type::{group::Group, literal::Literal, punctuation::Punctuation, starter::Starter}, interactables::Lock};
+use super::{object_type::{Group, Literal, Punctuation, Starter}, interactables::Lock};
 
 pub mod object_styles;
 pub mod interactable_styles;
