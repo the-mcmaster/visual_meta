@@ -80,8 +80,13 @@ impl ObjectHandler {
         
         let mut selected = match found_object_data {
             Some((index, id)) => {
+
+                if self.roots[index].try_action(position) {
+                    return;
+                }
+
                 if self.roots[index].is_parent_id(&id) {
-                
+
                     self.roots.remove(index)
                 
                 } else if let Some(object) = self.roots[index].retrieve(id) {
@@ -293,8 +298,12 @@ trait Lockable {
     /// it to as many children as possible.
     fn unlock_master(&mut self);
 
+    fn master_locked(&self) -> bool;
+    
+    fn personal_locked(&self) -> bool;
+
     fn is_locked(&self) -> bool {
-        self.parent_locked().is_some() || self.child_locked().is_some()
+        self.master_locked() || self.personal_locked()
     }
 }
 
@@ -347,4 +356,9 @@ trait Object: Hitbox<Response = Id> + Movement + Draw + Lockable {
     /// For instance, a Group is NOT a singleton, because it holds a 
     /// list of other objects.
     fn is_singleton(&self) -> bool;
+
+    /// Returns `true` if the object did do an action, and false otherwise.
+    /// 
+    /// This is for the interactables.
+    fn try_action(&mut self, position: Point) -> bool;
 }

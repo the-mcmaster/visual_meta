@@ -5,7 +5,7 @@ pub mod group;
 
 use crate::{geometry::Point, canvas::Draw};
 
-use super::{Object, Hitbox, id::Id, Movement, Lockable, interactables::Lock};
+use super::{Object, Hitbox, id::Id, Movement, Lockable, interactables::{Lock, DropDown}};
 
 /// README (i):
 /// If you add an enum to ObjectType, you
@@ -20,6 +20,7 @@ pub enum ObjectType {
     Group(Group),
 }
 use ObjectType::*;
+use proc_macro2::Delimiter;
 impl ObjectType {
     fn is_starter(&self) -> bool {
         match self {
@@ -109,6 +110,14 @@ impl Lockable for ObjectType {
     fn unlock_master(&mut self) {
         auto_implement!{self.unlock_master()}
     }
+
+    fn personal_locked(&self) -> bool {
+        auto_implement!(self.personal_locked())
+    }
+
+    fn master_locked(&self) -> bool {
+        auto_implement!(self.master_locked())
+    }
 }
 impl Object for ObjectType {
 
@@ -130,6 +139,10 @@ impl Object for ObjectType {
 
     fn is_singleton(&self) -> bool {
         auto_implement!{self.is_singleton()}
+    }
+
+    fn try_action(&mut self, position: Point) -> bool {
+        auto_implement!(self.try_action(position))
     }
 }
 
@@ -181,4 +194,5 @@ pub struct Group {
     position: Point,
     inner: Vec<ObjectType>,
     state_lock: Lock,
+    delimiter: DropDown<Delimiter>
 }

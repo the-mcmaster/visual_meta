@@ -8,7 +8,7 @@ use crate::{
         Object, 
         Movement, 
         style::ToStyle,
-        Lockable
+        Lockable, Hitbox
     }, 
     geometry::{
         Point, 
@@ -221,6 +221,49 @@ impl Object for Group {
     }
 
     fn is_singleton(&self) -> bool {
+        false
+    }
+
+    fn try_action(&mut self, position: Point) -> bool {
+
+        if self.master_locked() {
+            return false;
+        }
+
+        if self.state_lock.is_hit(position).is_some() {
+            if self.parent_locked().is_some() {
+
+                self.unlock_personal()
+
+            } else {
+
+                self.lock_personal()
+
+            }
+
+            return true;
+
+        }
+        
+        if self.delimiter.is_hit(position).is_some() {
+            if !self.is_locked() {
+                self.delimiter.action(position);
+
+                gloo_console::log!(":) :) Hi! :)");
+
+            } else {
+                self.delimiter.hide_options()
+            }
+
+            return true;
+        }
+
+        match self.iter_mut().find_map(|obj| obj.try_action(position).then(|| ())) {
+            Some(_action_occured) => return true,
+            _ => ()
+        }
+
+        // reaching down here needs to imply no action was taken
         false
     }
 }

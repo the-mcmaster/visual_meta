@@ -103,10 +103,11 @@ impl Draw for Group {
             
         }
 
-        self.state_lock.draw(ctx);
-
         self.inner
             .iter()
             .for_each(|obj| obj.draw(ctx));
+
+        self.state_lock.draw(ctx);
+        self.delimiter.draw(ctx);
     }
 }

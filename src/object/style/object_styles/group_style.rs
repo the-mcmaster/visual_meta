@@ -1,10 +1,37 @@
-use crate::{object::{object_type::{Group, ObjectType}, NOTCH_WIDTH, NOTCH_PAD, Lockable, style::{ToStyle, GroupStyle}, Movement}, geometry::{Displacement, Point}};
+use crate::{
+    object::{
+        object_type::{
+            Group, 
+            ObjectType
+        }, 
+        NOTCH_WIDTH, 
+        NOTCH_PAD, 
+        Lockable, 
+        style::{
+            ToStyle, 
+            GroupStyle, 
+            interactable_styles::drop_down
+        }, 
+        Movement,
+    }, 
+    geometry::{
+        Displacement, 
+        Point
+    }
+};
 
-/// README
-/// The following const bindings 
-const UPPER_HEIGHT: f64 = STATE_LOCK_SIZE * 1.25;
-const STATE_LOCK_SIZE: f64 = LOWER_HEIGHT;
 const LOWER_HEIGHT: f64 = 20.0;
+const DELIMETER_SIZE: f64 = LOWER_HEIGHT;
+
+const STATE_LOCK_SIZE: f64 = LOWER_HEIGHT;
+
+const UPPER_SCALE: f64 = 1.25;
+const UPPER_HEIGHT: f64 = LOWER_HEIGHT * UPPER_SCALE;
+
+/// Note: This is upper-height 
+const STATE_LOCK_OFFSET: f64 = UPPER_HEIGHT;
+const DELIMETER_OFFSET: f64 = STATE_LOCK_OFFSET + (UPPER_HEIGHT * drop_down::WIDTH_SCALE);
+
 
 
 impl<'s> ToStyle for &'s Group {
@@ -54,7 +81,7 @@ impl<'s> GroupStyle<'s> {
     /// Currently, this calculation is `NOTCH_PAD + NOTCH_WIDTH + MIN_ADDITIONAL`,
     /// where `MIN_ADDITIONAL` is baked-in space for its own interactive buttons.
     pub fn upper_width(&self) -> f64 {
-        const MIN_ADDITIONAL: f64 = UPPER_HEIGHT;
+        const MIN_ADDITIONAL: f64 = DELIMETER_OFFSET + STATE_LOCK_OFFSET;
         const DEFAULT_WIDTH: f64 = NOTCH_PAD + NOTCH_WIDTH + MIN_ADDITIONAL;
 
         if self.group.is_empty() {
@@ -165,19 +192,33 @@ impl<'s> GroupStyle<'s> {
     }
 
     pub fn state_lock_position(&self) -> Point {
-        let padding = (UPPER_HEIGHT - STATE_LOCK_SIZE) / 2.0;
+        let padding = STATE_LOCK_SIZE * (UPPER_SCALE - 1.0) / 2.0;
         let anchor = self.group.anchor_position();
 
-        let to_lock_position = Displacement(
-            self.upper_width() - UPPER_HEIGHT + padding,
-            padding
-        );
+        let padding = Displacement(padding, padding);
+
+        let to_lock_position = Displacement(self.upper_width() - STATE_LOCK_OFFSET, 0.0) + padding;
 
         anchor + to_lock_position
     }
 
     pub const fn state_lock_size(&self) -> f64 {
         STATE_LOCK_SIZE
+    }
+
+    pub fn delimiter_size(&self) -> f64 {
+        DELIMETER_SIZE
+    }
+
+    pub fn delimiter_list_position(&self) -> Point {
+        let padding = DELIMETER_SIZE * (UPPER_SCALE - 1.0) / 2.0;
+        let anchor = self.group.anchor_position();
+
+        let padding = Displacement(padding * drop_down::WIDTH_SCALE, padding);
+
+        let to_lock_position = Displacement(self.upper_width() - DELIMETER_OFFSET, 0.0) + padding;
+
+        anchor + to_lock_position
     }
 
 

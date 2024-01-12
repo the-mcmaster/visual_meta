@@ -48,4 +48,12 @@ impl Lockable for Starter {
             .iter_mut()
             .for_each(|obj| obj.unlock_master())
     }
+
+    fn master_locked(&self) -> bool {
+        self.state_lock.master_locked()
+    }
+
+    fn personal_locked(&self) -> bool {
+        self.state_lock.personal_locked()
+    }
 }

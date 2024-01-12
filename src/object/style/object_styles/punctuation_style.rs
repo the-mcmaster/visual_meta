@@ -1,7 +1,7 @@
-use crate::object::{object_type::{Punctuation, ObjectType}, NOTCH_PAD, NOTCH_WIDTH, Lockable, style::{PunctuationStyle, ToStyle}};
+use crate::{object::{object_type::{Punctuation, ObjectType}, NOTCH_PAD, NOTCH_WIDTH, Lockable, style::{PunctuationStyle, ToStyle}, Movement}, geometry::{Displacement, Point}};
 
-const PUNCTUATION_WIDTH: f64 = 30.0;
 const PUNCTUATION_HEIGHT: f64 = 30.0;
+const STATE_LOCK_SIZE: f64 = PUNCTUATION_HEIGHT * 0.8;
 
 impl<'s> ToStyle for &'s Punctuation {
     type Style = PunctuationStyle<'s>;
@@ -31,12 +31,11 @@ impl<'s> TryFrom<&'s ObjectType> for PunctuationStyle<'s> {
 }
 
 impl<'s> PunctuationStyle<'s> {
-    pub fn tag_width(&self) -> f64 {
-        PUNCTUATION_WIDTH
-    }
-
     pub fn width(&self) -> f64 {
-        NOTCH_PAD + NOTCH_WIDTH + self.tag_width()
+        const MIN_ADDITIONAL: f64 = PUNCTUATION_HEIGHT;
+        const DEFAULT_WIDTH: f64 = NOTCH_PAD + NOTCH_WIDTH + MIN_ADDITIONAL;
+
+        DEFAULT_WIDTH
     }
 
     pub fn height(&self) -> f64 {
@@ -53,5 +52,15 @@ impl<'s> PunctuationStyle<'s> {
 
     pub fn outline_color(&self) -> &str {
         "#000000"
+    }
+
+    pub fn state_lock_size(&self) -> f64 {
+        STATE_LOCK_SIZE
+    }
+
+    pub fn state_lock_position(&self) -> Point {
+        let anchor = self.punctuation.anchor_position();
+        let padding = (self.height() - STATE_LOCK_SIZE) * 0.5;
+        anchor + Displacement(self.width() - (STATE_LOCK_SIZE + padding), padding)
     }
 }

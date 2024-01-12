@@ -1,4 +1,4 @@
-use crate::{object::{object_type::{ObjectType, Literal}, id::Id, Object}, geometry::Point};
+use crate::{object::{object_type::{ObjectType, Literal}, id::Id, Object, Lockable, Hitbox}, geometry::Point};
 
 impl Object for Literal {
     unsafe fn id(&self) -> Id {
@@ -19,5 +19,22 @@ impl Object for Literal {
 
     fn is_singleton(&self) -> bool {
         true
+    }
+
+    fn try_action(&mut self, position: Point) -> bool {
+        if self.master_locked() {
+            return false;
+        }
+        
+        if self.state_lock.is_hit(position).is_some() {
+            if self.parent_locked().is_some() {
+                self.unlock_personal()
+            } else {
+                self.lock_personal()
+            }
+            return true;
+        }
+
+        false
     }
 }

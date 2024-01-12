@@ -1,4 +1,4 @@
-use crate::{object::{object_type::{ObjectType, Starter}, id::Id, Object, Lockable, Movement, style::ToStyle}, geometry::{Point, Displacement}};
+use crate::{object::{object_type::{ObjectType, Starter}, id::Id, Object, Lockable, Movement, style::ToStyle, Hitbox}, geometry::{Point, Displacement}};
 
 impl Starter {
     fn refresh_interactables(&mut self) {
@@ -193,5 +193,28 @@ impl Object for Starter {
 
     fn is_singleton(&self) -> bool {
         false
+    }
+
+    fn try_action(&mut self, position: Point) -> bool {
+        if self.master_locked() {
+            return false;
+        }
+
+        if self.state_lock.is_hit(position).is_some() {
+            if self.parent_locked().is_some() {
+                self.unlock_personal()
+            } else {
+                self.lock_personal()
+            }
+            return true;
+        }
+
+        let mut did_action = false;
+        self.iter_mut()
+            .for_each(|obj| if obj.try_action(position) {
+                did_action = true;
+            });
+
+        return did_action;
     }
 }

@@ -6,12 +6,14 @@ pub mod hitbox;
 pub mod lockable;
 pub mod object;
 
+use proc_macro2::Delimiter;
+
 use crate::{
     object::{
         Movement, 
         id::Id, 
         style::ToStyle,
-        interactables::Lock
+        interactables::{Lock, DropDown}
     },
     geometry::{Point, Displacement}
 };
@@ -24,16 +26,26 @@ impl Group {
             id: id.unwrap(),
             position: Point(0.0, 0.0),
             inner: vec![],
-            state_lock: Lock::default()
+            state_lock: Lock::default(),
+            delimiter: DropDown::<Delimiter>::default(),
         };
         
         // size and position the lock correctly
         {
-            let lock_size = group.to_style().state_lock_size();
-            group.state_lock.set_size(lock_size);
+            let size = group.to_style().state_lock_size();
+            group.state_lock.set_size(size);
 
             let state_lock_position = group.to_style().state_lock_position();
             group.state_lock.set_position(state_lock_position);
+        }
+
+        // size and position the delimiter option list correctly
+        {
+            let size = group.to_style().delimiter_size();
+            group.delimiter.set_size(size);
+
+            let delimiter_lock_position = group.to_style().delimiter_list_position();
+            group.delimiter.set_position(delimiter_lock_position);
         }
         
         group

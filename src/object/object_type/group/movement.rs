@@ -24,6 +24,7 @@ impl Movement for Group {
         self.position = new_position;
 
         self.state_lock.shift_position(movement);
+        self.delimiter.shift_position(movement);
 
         self.inner
             .iter_mut()
@@ -34,6 +35,7 @@ impl Movement for Group {
         self.position = self.anchor_position() + movement;
 
         self.state_lock.shift_position(movement);
+        self.delimiter.shift_position(movement);
 
         self.inner
             .iter_mut()

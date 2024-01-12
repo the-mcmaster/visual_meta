@@ -12,7 +12,11 @@ impl Hitbox for Group {
     
     fn is_outer(&self, position: Point) -> Option<Id> {
         let id = unsafe{ self.id() };
-        if self.within_upper(position) || self.within_side(position) || self.within_lower(position) {
+        if self.within_upper(position) 
+        || self.within_side(position)
+        || self.within_lower(position)
+        || self.state_lock.is_hit(position).is_some()
+        || self.delimiter.is_hit(position).is_some() {
             Some(id)
         } else {
             None

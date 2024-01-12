@@ -11,6 +11,8 @@ console_error_panic_hook = "0.1.7"
 gloo-console = "0.3"
 js-sys = "0.3"
 
+proc-macro2 = "1.0"
+
 [dependencies.wasm-bindgen]
 version = "0.2.89"
 

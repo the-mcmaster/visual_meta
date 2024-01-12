@@ -26,7 +26,7 @@ impl Lock {
     }
 
     pub fn lock_master(&mut self) {
-        self.master_lock = Self::UNLOCKED
+        self.master_lock = Self::LOCKED
     }
 
     pub fn unlock_master(&mut self) {
@@ -42,7 +42,7 @@ impl Lock {
     }
 
     pub fn unlock_personal(&mut self) {
-        self.personal_lock = Self::LOCKED
+        self.personal_lock = Self::UNLOCKED
     }
 }
 impl Lock {

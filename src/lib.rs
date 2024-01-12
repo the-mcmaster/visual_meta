@@ -1,3 +1,5 @@
+#![feature(variant_count)]
+
 use std::{
     rc::Rc,
     cell::RefCell, sync::mpsc::Sender
@@ -143,11 +145,20 @@ fn main() -> Result<()> {
     let main_loop_inner_hook = main_loop_outer_hook.clone();
 
     canvas.add_starter();
+
+    canvas.add_punctuation();
+    canvas.add_punctuation();
     canvas.add_punctuation();
     canvas.add_punctuation();
 
     canvas.add_literal();
+    canvas.add_literal();
+    canvas.add_literal();
 
+    canvas.add_group();
+    canvas.add_group();
+    canvas.add_group();
+    canvas.add_group();
     canvas.add_group();
     canvas.add_group();
     

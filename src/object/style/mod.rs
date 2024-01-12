@@ -1,4 +1,4 @@
-use super::{object_type::{Group, Literal, Punctuation, Starter}, interactables::Lock};
+use super::{object_type::{Group, Literal, Punctuation, Starter}, interactables::{Lock, Textbox, DropDown, FromIndex, AsIndex}};
 
 pub mod object_styles;
 pub mod interactable_styles;
@@ -37,3 +37,13 @@ pub struct LockStyle<'s> {
     lock: &'s Lock
 }
 impl<'s> Style for LockStyle<'s> {}
+
+pub struct TextboxStyle<'s> {
+    _textbox: &'s Textbox
+}
+impl<'s> Style for TextboxStyle<'s> {}
+
+pub struct DropDownStyle<'s, T: Clone + FromIndex + AsIndex> {
+    drop_down: &'s DropDown<T>
+}
+impl<'s, T: Clone + FromIndex + AsIndex> Style for DropDownStyle<'s, T> {}
