@@ -62,7 +62,7 @@ impl<'s> LockStyle<'s> {
     pub fn font_size(&self) -> usize {
         const MINIMUM_SIZE: usize = 1;
 
-        let font_size = format!("{:.0}", self.lock.size().abs() * 0.8)
+        let font_size = format!("{:.0}", self.lock.height().abs() * 0.8)
             .parse::<usize>()
             .unwrap();
 

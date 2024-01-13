@@ -31,8 +31,8 @@ impl Canvas {
         ))
     }
 
-    pub fn draw(&self) {
-        self.context.clear_rect(0.0, 0.0, 1280.0, 720.0);
+    pub fn draw(&self, screen_width: f64, screen_height: f64) {
+        self.context.clear_rect(0.0, 0.0, screen_width, screen_height);
 
         self.objects.draw(&self.context);
     }

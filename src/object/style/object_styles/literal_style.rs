@@ -1,8 +1,9 @@
 use crate::{object::{object_type::{Literal, ObjectType}, NOTCH_PAD, NOTCH_WIDTH, Lockable, style::{LiteralStyle, ToStyle}, Movement}, geometry::{Displacement, Point}};
 
-const STATE_LOCK_SIZE: f64 = LITERAL_HEIGHT * 0.8;
-
 pub const LITERAL_HEIGHT: f64 = 30.0;
+const STATE_LOCK_WIDTH: f64 = LITERAL_HEIGHT * 0.8;
+const STATE_LOCK_HEIGHT: f64 = LITERAL_HEIGHT * 0.8;
+
 
 impl<'s> ToStyle for &'s Literal {
     type Style = LiteralStyle<'s>;
@@ -55,13 +56,17 @@ impl<'s> LiteralStyle<'s> {
         "000000"
     }
 
-    pub fn state_lock_size(&self) -> f64 {
-        STATE_LOCK_SIZE
+    pub fn state_lock_height(&self) -> f64 {
+        STATE_LOCK_HEIGHT
+    }
+
+    pub fn state_lock_width(&self) -> f64 {
+        STATE_LOCK_WIDTH
     }
 
     pub fn state_lock_position(&self) -> Point {
         let anchor = self.literal.anchor_position();
-        let padding = (self.height() - STATE_LOCK_SIZE) * 0.5;
-        anchor + Displacement(self.width() - (STATE_LOCK_SIZE + padding), padding)
+        let padding = (self.height() - STATE_LOCK_HEIGHT) * 0.5;
+        anchor + Displacement(self.width() - (STATE_LOCK_WIDTH + padding), padding)
     }
 }

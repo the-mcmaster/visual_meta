@@ -14,7 +14,9 @@ impl Hitbox for Punctuation {
         let within_x = x_1 <= x && x < x_2;
         let within_y = y_1 <= y && y < y_2;
 
-        if within_x && within_y {
+        if (within_x && within_y)
+        || self.state_lock.is_hit(position).is_some()
+        || self.spacing.is_hit(position).is_some() {
             Some(unsafe{ self.id() })
         } else {
             None

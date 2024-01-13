@@ -68,6 +68,7 @@ impl Draw for Punctuation {
             
         }
 
-        self.state_lock.draw(ctx)
+        self.state_lock.draw(ctx);
+        self.spacing.draw(ctx);
     }
 }

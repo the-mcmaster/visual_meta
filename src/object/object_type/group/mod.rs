@@ -32,8 +32,13 @@ impl Group {
         
         // size and position the lock correctly
         {
-            let size = group.to_style().state_lock_size();
-            group.state_lock.set_size(size);
+            let style = group.to_style();
+            
+            let state_lock_width = style.state_lock_width();
+            let state_lock_height = style.state_lock_height();
+
+            group.state_lock.set_width(state_lock_width);
+            group.state_lock.set_height(state_lock_height);
 
             let state_lock_position = group.to_style().state_lock_position();
             group.state_lock.set_position(state_lock_position);
@@ -41,10 +46,15 @@ impl Group {
 
         // size and position the delimiter option list correctly
         {
-            let size = group.to_style().delimiter_size();
-            group.delimiter.set_size(size);
+            let style = group.to_style();
 
-            let delimiter_lock_position = group.to_style().delimiter_list_position();
+            let delimiter_height = style.delimiter_height();
+            let delimiter_width = style.delimiter_width();
+
+            let delimiter_lock_position = style.delimiter_list_position();
+
+            group.delimiter.set_height(delimiter_height);
+            group.delimiter.set_width(delimiter_width);
             group.delimiter.set_position(delimiter_lock_position);
         }
         

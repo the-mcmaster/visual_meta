@@ -167,8 +167,13 @@ fn main() -> Result<()> {
         
         Closure::new(move || {
 
+            let width = env.window.inner_width().unwrap().as_f64().unwrap();
+            let height = env.window.inner_height().unwrap().as_f64().unwrap();
+
+            gloo_console::log!(format!("{} {}", width, height));
             canvas.update();
-            canvas.draw();
+            
+            canvas.draw(width, height);
 
             // Schedule ourself for another requestAnimationFrame callback.
             request_animation_frame(&env, main_loop_inner_hook.borrow().as_ref().unwrap());

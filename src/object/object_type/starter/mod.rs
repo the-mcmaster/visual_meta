@@ -30,8 +30,11 @@ impl Starter {
 
         // size and position the lock correctly
         {
-            let lock_size = starter.to_style().state_lock_size();
-            starter.state_lock.set_size(lock_size);
+            let style = starter.to_style();
+            let state_lock_width = style.state_lock_width();
+            let state_lock_height = style.state_lock_height();
+            starter.state_lock.set_width(state_lock_width);
+            starter.state_lock.set_height(state_lock_height);
 
             let state_lock_position = starter.to_style().state_lock_position();
             starter.state_lock.set_position(state_lock_position);

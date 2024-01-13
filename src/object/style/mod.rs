@@ -44,6 +44,6 @@ pub struct TextboxStyle<'s> {
 impl<'s> Style for TextboxStyle<'s> {}
 
 pub struct DropDownStyle<'s, T: Clone + FromIndex + AsIndex> {
-    drop_down: &'s DropDown<T>
+    drop_down: &'s DropDown<T>,
 }
 impl<'s, T: Clone + FromIndex + AsIndex> Style for DropDownStyle<'s, T> {}

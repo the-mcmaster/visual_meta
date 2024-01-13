@@ -35,6 +35,17 @@ impl Object for Punctuation {
             return true;
         }
 
+        if self.spacing.is_hit(position).is_some() {
+            gloo_console::log!("was hit?!");
+            if !self.is_locked() {
+                self.spacing.action(position);
+            } else {
+                self.spacing.hide_options()
+            }
+
+            return true;
+        }
+
         false
     }
 }

@@ -9,8 +9,9 @@ pub struct Lock {
     personal_lock: bool,
 
     position: Point,
-    size: f64,
     round_factor: f64,
+    width: f64,
+    height: f64,
 }
 
 #[allow(unused)]
@@ -45,7 +46,8 @@ where
     T: Clone + FromIndex + AsIndex
 {
     selected: T,
-    size: f64,
     position: Point,
     expand: bool,
+    width: f64,
+    height: f64,
 }

@@ -26,8 +26,11 @@ impl Literal {
 
         // size and position the lock correctly
         {
-            let lock_size = literal.to_style().state_lock_size();
-            literal.state_lock.set_size(lock_size);
+            let style = literal.to_style();
+            let state_lock_width = style.state_lock_width();
+            let state_lock_height = style.state_lock_height();
+            literal.state_lock.set_width(state_lock_width);
+            literal.state_lock.set_height(state_lock_height);
 
             let state_lock_position = literal.to_style().state_lock_position();
             literal.state_lock.set_position(state_lock_position);

@@ -1,6 +1,8 @@
 use crate::{object::{object_type::{Starter, ObjectType}, NOTCH_WIDTH, NOTCH_PAD, Lockable, style::{StarterStyle, ToStyle}, Movement}, geometry::{Point, Displacement}};
 
-const STATE_LOCK_SIZE: f64 = STARTER_HEIGHT * 0.8;
+const STATE_LOCK_HEIGHT: f64 = STARTER_HEIGHT * 0.8;
+const STATE_LOCK_WIDTH: f64 = STARTER_HEIGHT * 0.8;
+
 const _PLAY_BUTTON_SIZE: f64 = STARTER_HEIGHT * 0.8;
 
 pub const STARTER_HEIGHT: f64 = 30.0;
@@ -78,13 +80,17 @@ impl<'s> StarterStyle<'s> {
         "#000000"
     }
 
-    pub fn state_lock_size(&self) -> f64 {
-        STATE_LOCK_SIZE
+    pub fn state_lock_width(&self) -> f64 {
+        STATE_LOCK_WIDTH
+    }
+
+    pub fn state_lock_height(&self) -> f64 {
+        STATE_LOCK_HEIGHT
     }
 
     pub fn state_lock_position(&self) -> Point {
         let anchor = self.starter.anchor_position();
-        let padding = (self.upper_height() - STATE_LOCK_SIZE) * 0.5;
-        anchor + Displacement(self.width() - (STATE_LOCK_SIZE + padding), padding)
+        let padding = (self.upper_height() - STATE_LOCK_HEIGHT) * 0.5;
+        anchor + Displacement(self.width() - (STATE_LOCK_WIDTH + padding), padding)
     }
 }

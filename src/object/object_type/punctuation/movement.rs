@@ -11,12 +11,14 @@ impl Movement for Punctuation {
         self.position = new_position;
 
         self.state_lock.shift_position(movement);
+        self.spacing.shift_position(movement);
     }
 
     fn shift_position(&mut self, movement: Displacement) {
         self.position = self.position + movement;
 
         self.state_lock.shift_position(movement);
+        self.spacing.shift_position(movement);
     }
 
     fn shift_to_exit(&self, next: &mut ObjectType) {

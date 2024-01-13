@@ -9,8 +9,7 @@ use crate::{
         Lockable, 
         style::{
             ToStyle, 
-            GroupStyle, 
-            interactable_styles::drop_down
+            GroupStyle,
         }, 
         Movement,
     }, 
@@ -20,19 +19,29 @@ use crate::{
     }
 };
 
-const LOWER_HEIGHT: f64 = 20.0;
-const DELIMETER_SIZE: f64 = LOWER_HEIGHT;
+const LOWER_HEIGHT: f64 = 15.0;
+const UPPER_HEIGHT: f64 = 30.0;
 
-const STATE_LOCK_SIZE: f64 = LOWER_HEIGHT;
+const INTERACTABLE_SCALE: f64 = 0.8;
 
-const UPPER_SCALE: f64 = 1.25;
-const UPPER_HEIGHT: f64 = LOWER_HEIGHT * UPPER_SCALE;
+const STATE_LOCK_HEIGHT: f64 = UPPER_HEIGHT * INTERACTABLE_SCALE;
+const STATE_LOCK_WIDTH: f64 = UPPER_HEIGHT * INTERACTABLE_SCALE;
+const STATE_LOCK_PAD_Y: f64 = (UPPER_HEIGHT - STATE_LOCK_HEIGHT) / 2.0;
+const STATE_LOCK_PAD_X: f64 = STATE_LOCK_PAD_Y;
 
-/// Note: This is upper-height 
-const STATE_LOCK_OFFSET: f64 = UPPER_HEIGHT;
-const DELIMETER_OFFSET: f64 = STATE_LOCK_OFFSET + (UPPER_HEIGHT * drop_down::WIDTH_SCALE);
+const DELIMETER_HEIGHT: f64 = UPPER_HEIGHT * INTERACTABLE_SCALE;
+/// How many times greater the width is compared to the height
+const DELIMETER_WIDTH_SCALE: f64 = 2.0;
+const DELIMETER_WIDTH: f64 = DELIMETER_HEIGHT * DELIMETER_WIDTH_SCALE;
+const DELIMETER_PAD_Y: f64 = (UPPER_HEIGHT - DELIMETER_HEIGHT) / 2.0;
+const DELIMETER_PAD_X: f64 = DELIMETER_PAD_Y;
 
+const STATE_LOCK_SECTOR_WIDTH: f64 = UPPER_HEIGHT;
+const DELIMETER_SECTOR_WIDTH: f64 = DELIMETER_WIDTH + 2.0*DELIMETER_PAD_X;
 
+/// These consts are for development convieneces and are just derived from other consts
+const STATE_LOCK_OFFSET: f64 = STATE_LOCK_SECTOR_WIDTH;
+const DELIMETER_OFFSET: f64 = DELIMETER_SECTOR_WIDTH + STATE_LOCK_OFFSET;
 
 impl<'s> ToStyle for &'s Group {
     type Style = GroupStyle<'s>;
@@ -123,7 +132,7 @@ impl<'s> GroupStyle<'s> {
     pub fn lower_width(&self) -> f64 {
         
         /// If there is no interactives to account for, then this value is arbitrary.
-        /// If not, then it needs to be correct assigned based on the buttons in question.
+        /// If not, then it needs to be correctly assigned based on the buttons in question.
         const MIN_ADDITIONAL: f64 = 30.0;
         const DEFAULT_WIDTH: f64 = NOTCH_PAD + NOTCH_WIDTH + MIN_ADDITIONAL;
 
@@ -149,12 +158,10 @@ impl<'s> GroupStyle<'s> {
     }
 
     pub fn inner_height(&self) -> f64 {
-        {
-            const DEFAULT_HEIGHT: f64 = 30.0;
+        const DEFAULT_HEIGHT: f64 = 20.0;
 
-            if self.group.is_empty() {
-                return DEFAULT_HEIGHT;
-            }
+        if self.group.is_empty() {
+            return DEFAULT_HEIGHT;
         }
 
         let mut height = 0.0;
@@ -191,34 +198,44 @@ impl<'s> GroupStyle<'s> {
         "000000"
     }
 
+    pub const fn state_lock_width(&self) -> f64 {
+        STATE_LOCK_WIDTH
+    }
+
+    pub const fn state_lock_height(&self) -> f64 {
+        STATE_LOCK_HEIGHT
+    }
+
+    pub const fn delimiter_width(&self) -> f64 {
+        DELIMETER_WIDTH
+    }
+
+    pub const fn delimiter_height(&self) -> f64 {
+        DELIMETER_HEIGHT
+    }
+
     pub fn state_lock_position(&self) -> Point {
-        let padding = STATE_LOCK_SIZE * (UPPER_SCALE - 1.0) / 2.0;
         let anchor = self.group.anchor_position();
 
-        let padding = Displacement(padding, padding);
+        let to_sector_position = Displacement(self.upper_width() - STATE_LOCK_OFFSET, 0.0);
 
-        let to_lock_position = Displacement(self.upper_width() - STATE_LOCK_OFFSET, 0.0) + padding;
+        let padding = Displacement(STATE_LOCK_PAD_X, STATE_LOCK_PAD_Y);
+
+        let to_lock_position = to_sector_position + padding;
 
         anchor + to_lock_position
-    }
-
-    pub const fn state_lock_size(&self) -> f64 {
-        STATE_LOCK_SIZE
-    }
-
-    pub fn delimiter_size(&self) -> f64 {
-        DELIMETER_SIZE
     }
 
     pub fn delimiter_list_position(&self) -> Point {
-        let padding = DELIMETER_SIZE * (UPPER_SCALE - 1.0) / 2.0;
         let anchor = self.group.anchor_position();
 
-        let padding = Displacement(padding * drop_down::WIDTH_SCALE, padding);
+        let to_sector_position = Displacement(self.upper_width() - DELIMETER_OFFSET, 0.0);
 
-        let to_lock_position = Displacement(self.upper_width() - DELIMETER_OFFSET, 0.0) + padding;
+        let padding = Displacement(DELIMETER_PAD_X, DELIMETER_PAD_Y);
 
-        anchor + to_lock_position
+        let to_list_position = to_sector_position + padding;
+
+        anchor + to_list_position
     }
 
 

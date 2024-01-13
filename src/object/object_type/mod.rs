@@ -20,7 +20,7 @@ pub enum ObjectType {
     Group(Group),
 }
 use ObjectType::*;
-use proc_macro2::Delimiter;
+use proc_macro2::{Delimiter, Spacing};
 impl ObjectType {
     fn is_starter(&self) -> bool {
         match self {
@@ -181,6 +181,7 @@ pub struct Punctuation {
     id: usize,
     position: Point,
     state_lock: Lock,
+    spacing: DropDown<Spacing>
 }
 
 pub struct Literal {

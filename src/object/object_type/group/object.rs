@@ -20,7 +20,11 @@ impl Group {
     fn refresh_interactables(&mut self) {
         let style = self.to_style();
 
-        self.state_lock.set_position(style.state_lock_position());
+        let lock_position = style.state_lock_position();
+        let delimiter_position = style.delimiter_list_position();
+
+        self.state_lock.set_position(lock_position);
+        self.delimiter.set_position(delimiter_position);
     }
     fn refresh_inner(&mut self) {
         let style = self.to_style();
@@ -248,9 +252,6 @@ impl Object for Group {
         if self.delimiter.is_hit(position).is_some() {
             if !self.is_locked() {
                 self.delimiter.action(position);
-
-                gloo_console::log!(":) :) Hi! :)");
-
             } else {
                 self.delimiter.hide_options()
             }
